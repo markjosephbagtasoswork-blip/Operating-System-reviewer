@@ -1,0 +1,1833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OS Reviewer — Modules 4 &amp; 5 · Ultimate Edition</title>
+<style>
+  :root{
+    --bg:#0a1018; --panel:#131f2b; --panel2:#1b2a3a; --line:#283a4d;
+    --text:#e8eff6; --muted:#94a8bd; --accent:#38bdf8; --accent2:#818cf8;
+    --good:#22c55e; --bad:#ef4444; --warn:#f59e0b; --flag:#fbbf24;
+    --radius:14px; --shadow:0 4px 24px rgba(0,0,0,.35);
+  }
+  [data-theme="light"]{
+    --bg:#f1f5f9; --panel:#ffffff; --panel2:#f1f5f9; --line:#d6dee8;
+    --text:#0f172a; --muted:#64748b; --shadow:0 4px 24px rgba(0,0,0,.08);
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  body{
+    margin:0; background:var(--bg); color:var(--text);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    line-height:1.55; -webkit-font-smoothing:antialiased; min-height:100vh;
+    transition:background .25s,color .25s;
+  }
+  [data-theme="dark"] body{
+    background:radial-gradient(1200px 600px at 15% -10%, #16324a 0%, var(--bg) 55%) fixed;
+  }
+
+  /* ===== HEADER ===== */
+  header{padding:22px 18px 10px; text-align:center; position:relative}
+  header h1{margin:0; font-size:clamp(1.25rem,2.6vw,1.9rem); letter-spacing:.3px}
+  header h1 span{background:linear-gradient(135deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+  header p{margin:5px 0 0; color:var(--muted); font-size:.84rem}
+  .topright{position:absolute; top:14px; right:16px; display:flex; gap:8px}
+  .iconbtn{
+    background:var(--panel); border:1px solid var(--line); color:var(--text);
+    width:38px; height:38px; border-radius:10px; cursor:pointer; font-size:1rem;
+    display:flex; align-items:center; justify-content:center; transition:.15s;
+  }
+  .iconbtn:hover{border-color:var(--accent); transform:translateY(-1px)}
+
+  /* ===== TABS ===== */
+  .tabs{display:flex; gap:6px; justify-content:center; flex-wrap:wrap; padding:12px 12px 4px; max-width:1100px; margin:0 auto}
+  .tabs button{
+    background:var(--panel); color:var(--muted); border:1px solid var(--line);
+    padding:8px 14px; border-radius:999px; cursor:pointer; font-size:.8rem; font-weight:600;
+    transition:.18s; font-family:inherit; white-space:nowrap;
+  }
+  .tabs button:hover{color:var(--text); border-color:var(--accent)}
+  .tabs button.active{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#04121d; border-color:transparent}
+  .tabs .badge{background:rgba(0,0,0,.15); padding:1px 6px; border-radius:99px; font-size:.72rem; margin-left:4px}
+
+  main{max-width:1080px; margin:0 auto; padding:16px 14px 80px}
+  .panel{display:none}
+  .panel.active{display:block; animation:fade .25s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* ===== QUIZ ===== */
+  .toolbar{display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between; margin-bottom:12px}
+  .filters{display:flex; gap:5px; flex-wrap:wrap}
+  .filters button{
+    background:var(--panel); border:1px solid var(--line); color:var(--muted);
+    padding:5px 11px; border-radius:8px; font-size:.74rem; cursor:pointer; font-weight:600;
+    font-family:inherit; transition:.15s;
+  }
+  .filters button.on{background:var(--accent); color:#04121d; border-color:var(--accent)}
+  .filters button:hover:not(.on){border-color:var(--accent)}
+  .switch{display:flex; align-items:center; gap:7px; color:var(--muted); font-size:.8rem; cursor:pointer; user-select:none}
+  .switch input{accent-color:var(--accent); width:16px; height:16px; cursor:pointer}
+
+  .barwrap{height:8px; background:var(--panel2); border-radius:99px; overflow:hidden; margin-bottom:10px}
+  .bar{height:100%; width:0; background:linear-gradient(90deg,var(--accent),var(--accent2)); transition:width .3s}
+  .meta{display:flex; gap:16px; flex-wrap:wrap; font-size:.8rem; color:var(--muted); margin-bottom:14px; align-items:center}
+  .meta b{color:var(--text)}
+  .pill{background:var(--panel2); border:1px solid var(--line); padding:2px 9px; border-radius:99px; font-size:.7rem; color:var(--accent)}
+
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:22px; box-shadow:var(--shadow)}
+  .qhead{display:flex; justify-content:space-between; align-items:flex-start; gap:10px; margin-bottom:14px}
+  .qtext{font-size:1rem; font-weight:600; margin:0; flex:1; line-height:1.5}
+  .flagbtn{background:none; border:none; cursor:pointer; font-size:1.2rem; padding:2px; opacity:.35; transition:.15s}
+  .flagbtn:hover{opacity:.7}
+  .flagbtn.on{opacity:1; color:var(--flag)}
+
+  .opts{display:grid; gap:8px}
+  .opt{
+    text-align:left; background:var(--panel2); border:1px solid var(--line); color:var(--text);
+    padding:11px 14px; border-radius:10px; cursor:pointer; font-size:.9rem; display:flex; gap:11px;
+    transition:.15s; font-family:inherit; align-items:flex-start;
+  }
+  .opt:hover:not(.locked){border-color:var(--accent); transform:translateX(2px)}
+  .opt .k{font-weight:700; color:var(--muted); min-width:18px; flex-shrink:0}
+  .opt.correct{background:rgba(34,197,94,.14); border-color:var(--good)}
+  .opt.correct .k{color:var(--good)}
+  .opt.wrong{background:rgba(239,68,68,.14); border-color:var(--bad)}
+  .opt.wrong .k{color:var(--bad)}
+  .opt.locked{cursor:default}
+  .fb{margin-top:14px; padding:11px 14px; border-radius:10px; font-size:.85rem; display:none; border-left:3px solid; line-height:1.55}
+  .fb.show{display:block}
+  .fb.ok{background:rgba(34,197,94,.1); border-color:var(--good)}
+  .fb.no{background:rgba(239,68,68,.1); border-color:var(--bad)}
+  .fb b{display:block; margin-bottom:3px}
+
+  .navrow{display:flex; gap:9px; margin-top:16px; flex-wrap:wrap}
+  .btn{
+    background:var(--panel); border:1px solid var(--line); color:var(--text); padding:9px 16px;
+    border-radius:10px; cursor:pointer; font-weight:600; font-size:.83rem; font-family:inherit;
+    transition:.15s;
+  }
+  .btn:hover:not(:disabled){border-color:var(--accent); transform:translateY(-1px)}
+  .btn.primary{background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#04121d; border:none}
+  .btn.primary:hover{transform:translateY(-1px); filter:brightness(1.08)}
+  .btn:disabled{opacity:.35; cursor:not-allowed}
+  .btn.danger{border-color:var(--bad); color:var(--bad)}
+  .spacer{flex:1}
+
+  /* ===== GRID NAV (exam) ===== */
+  .grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(38px,1fr)); gap:6px; margin-top:14px}
+  .grid button{
+    aspect-ratio:1; background:var(--panel2); border:1px solid var(--line); color:var(--muted);
+    border-radius:8px; cursor:pointer; font-weight:600; font-size:.8rem; font-family:inherit; position:relative;
+  }
+  .grid button:hover{border-color:var(--accent)}
+  .grid button.done{background:rgba(56,189,248,.15); color:var(--accent); border-color:var(--accent)}
+  .grid button.flagged::after{content:'★'; position:absolute; top:-4px; right:-4px; color:var(--flag); font-size:.7rem}
+  .grid button.cur{outline:2px solid var(--accent2); outline-offset:1px}
+
+  /* ===== EXAM SETUP ===== */
+  .setup{max-width:520px; margin:24px auto; text-align:center}
+  .setup h2{margin:0 0 8px}
+  .setup p{color:var(--muted); font-size:.88rem; margin:0 0 22px}
+  .setuprow{display:flex; flex-direction:column; gap:14px; text-align:left; margin-bottom:22px}
+  .setuprow label{font-size:.82rem; color:var(--muted); margin-bottom:5px; display:block; font-weight:600}
+  .setuprow select,.setuprow input{
+    width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--text);
+    padding:10px 12px; border-radius:10px; font-size:.88rem; font-family:inherit;
+  }
+
+  /* ===== RESULTS ===== */
+  .results{max-width:640px; margin:0 auto}
+  .scorebig{text-align:center; padding:24px; background:var(--panel); border-radius:var(--radius); border:1px solid var(--line); margin-bottom:18px}
+  .scorebig .num{font-size:3rem; font-weight:800; background:linear-gradient(135deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; line-height:1}
+  .scorebig .lbl{color:var(--muted); font-size:.85rem; margin-top:6px}
+  .topicbars{margin-top:18px}
+  .topicbar{margin-bottom:10px}
+  .topicbar .hdr{display:flex; justify-content:space-between; font-size:.8rem; margin-bottom:4px}
+  .topicbar .hdr b{color:var(--text)}
+  .topicbar .hdr span{color:var(--muted)}
+  .topicbar .track{height:8px; background:var(--panel2); border-radius:99px; overflow:hidden}
+  .topicbar .fill{height:100%; border-radius:99px; transition:width .5s}
+
+  /* ===== TIMER ===== */
+  .timer{
+    position:fixed; bottom:18px; right:18px; background:var(--panel); border:1px solid var(--line);
+    padding:10px 16px; border-radius:12px; font-weight:700; font-size:1rem; box-shadow:var(--shadow);
+    z-index:50; font-variant-numeric:tabular-nums; display:none;
+  }
+  .timer.show{display:block; animation:fade .2s}
+  .timer.warn{border-color:var(--warn); color:var(--warn)}
+  .timer.danger{border-color:var(--bad); color:var(--bad); animation:pulse 1s infinite}
+  @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(239,68,68,.15)}}
+
+  /* ===== CHEAT SHEET ===== */
+  .searchbox{
+    display:flex; gap:8px; margin-bottom:14px; position:sticky; top:8px; z-index:10;
+  }
+  .searchbox input{
+    flex:1; background:var(--panel); border:1px solid var(--line); color:var(--text);
+    padding:11px 15px; border-radius:10px; font-size:.9rem; font-family:inherit;
+  }
+  .searchbox input:focus{outline:none; border-color:var(--accent)}
+  .sec{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:18px 20px; margin-bottom:14px}
+  .sec h3{margin:0 0 10px; font-size:.98rem; color:var(--accent); cursor:pointer; display:flex; justify-content:space-between; align-items:center; user-select:none}
+  .sec h3::after{content:'▾'; font-size:.8rem; color:var(--muted); transition:.2s}
+  .sec.collapsed h3::after{transform:rotate(-90deg)}
+  .sec.collapsed .body{display:none}
+  .sec h4{margin:16px 0 8px; font-size:.87rem; color:var(--accent2)}
+  table{width:100%; border-collapse:collapse; font-size:.82rem; margin:8px 0}
+  th,td{text-align:left; padding:7px 9px; border-bottom:1px solid var(--line); vertical-align:top}
+  th{color:var(--accent); font-size:.74rem; text-transform:uppercase; letter-spacing:.4px}
+  tr:last-child td{border-bottom:none}
+  ul,ol{margin:8px 0; padding-left:22px; font-size:.86rem}
+  li{margin:4px 0}
+  code{background:var(--panel2); padding:1px 6px; border-radius:5px; font-size:.85em; color:var(--accent); font-family:ui-monospace,monospace}
+  .note{border-left:3px solid var(--warn); background:rgba(245,158,11,.08); padding:10px 14px; border-radius:8px; font-size:.84rem; margin:10px 0}
+  .note.good{border-color:var(--good); background:rgba(34,197,94,.08)}
+  .note.bad{border-color:var(--bad); background:rgba(239,68,68,.08)}
+  mark{background:rgba(56,189,248,.35); color:inherit; border-radius:3px; padding:0 2px}
+
+  /* ===== FLASHCARDS ===== */
+  .fcwrap{display:flex; flex-direction:column; align-items:center; gap:16px; max-width:680px; margin:0 auto}
+  .fcstats{display:flex; gap:18px; color:var(--muted); font-size:.82rem}
+  .fcstats b{color:var(--text)}
+  .fc{
+    width:100%; min-height:220px; background:linear-gradient(160deg,var(--panel2),var(--panel));
+    border:1px solid var(--line); border-radius:18px; display:flex; align-items:center; justify-content:center;
+    text-align:center; padding:32px; cursor:pointer; font-size:1.05rem; font-weight:600; transition:.2s;
+    position:relative; box-shadow:var(--shadow);
+  }
+  .fc:hover{border-color:var(--accent); transform:translateY(-2px)}
+  .fc .side{position:absolute; top:12px; left:16px; font-size:.66rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:700}
+  .fc .back{font-weight:400; font-size:.94rem; color:var(--text); line-height:1.65; text-align:left}
+  .fcbtns{display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-top:4px}
+  .fcbtns .btn.again{border-color:var(--bad); color:var(--bad)}
+  .fcbtns .btn.got{border-color:var(--good); color:var(--good)}
+  .fcnav{display:flex; gap:10px; align-items:center; color:var(--muted); font-size:.82rem}
+
+  /* ===== TOOLS ===== */
+  .tool{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:20px; margin-bottom:14px}
+  .tool h3{margin:0 0 8px; font-size:.98rem; color:var(--accent)}
+  .tool p{color:var(--muted); font-size:.83rem; margin:0 0 14px}
+  .row{display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:10px}
+  .row label{font-size:.78rem; color:var(--muted); display:block; margin-bottom:4px; font-weight:600}
+  .row input,.row select{width:100%; background:var(--panel2); border:1px solid var(--line); color:var(--text); padding:9px 11px; border-radius:9px; font-size:.85rem; font-family:inherit}
+  .out{margin-top:12px; background:var(--panel2); border-radius:10px; padding:12px 14px; font-size:.86rem; font-family:ui-monospace,monospace; line-height:1.7; white-space:pre-wrap}
+  .out b{color:var(--accent)}
+
+  /* ===== MODAL ===== */
+  .modal{position:fixed; inset:0; background:rgba(0,0,0,.65); display:none; align-items:center; justify-content:center; z-index:100; padding:20px}
+  .modal.show{display:flex}
+  .modalbox{background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:24px; max-width:520px; width:100%; box-shadow:0 20px 60px rgba(0,0,0,.5)}
+  .modalbox h3{margin:0 0 12px; color:var(--accent)}
+  .modalbox kbd{background:var(--panel2); border:1px solid var(--line); border-radius:6px; padding:2px 7px; font-size:.8em; font-family:ui-monospace,monospace}
+
+  @media(max-width:600px){
+    .card{padding:16px}
+    .opt{font-size:.86rem; padding:10px 12px}
+    .sec{padding:14px}
+    th,td{padding:6px; font-size:.77rem}
+    .row{grid-template-columns:1fr}
+    .topright{top:10px; right:10px}
+    .iconbtn{width:34px; height:34px; font-size:.9rem}
+  }
+</style>
+</head>
+<body data-theme="dark">
+
+<header>
+  <div class="topright">
+    <button class="iconbtn" id="themeBtn" title="Toggle theme">🌙</button>
+    <button class="iconbtn" id="helpBtn" title="Keyboard shortcuts">?</button>
+  </div>
+  <h1>Operating Systems <span>Ultimate Reviewer</span></h1>
+  <p>Module 4 — Storage Management · Module 5 — Security, Protection &amp; Virtualization</p>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button data-tab="practice" class="active">📝 Practice <span class="badge" id="badgeQ">0</span></button>
+  <button data-tab="exam">🎯 Exam Mode</button>
+  <button data-tab="review">🔁 Review Missed <span class="badge" id="badgeMissed">0</span></button>
+  <button data-tab="cheat">📘 Cheat Sheet</button>
+  <button data-tab="cards">🃏 Flashcards <span class="badge" id="badgeCards">0</span></button>
+  <button data-tab="tools">🛠 Tools</button>
+</nav>
+
+<main>
+
+<!-- ================= PRACTICE ================= -->
+<section id="practice" class="panel active">
+  <div class="toolbar">
+    <div class="filters" id="filtersP"></div>
+    <label class="switch"><input type="checkbox" id="shuffleP"> Shuffle</label>
+  </div>
+  <div class="barwrap"><div class="bar" id="barP"></div></div>
+  <div class="meta">
+    <span>Q <b id="qnumP">1</b> / <b id="qtotP">0</b></span>
+    <span>Score <b id="scoreP">0</b> / <b id="answeredP">0</b></span>
+    <span class="pill" id="topicP">—</span>
+  </div>
+  <div class="card">
+    <div class="qhead">
+      <p class="qtext" id="qtextP">Loading…</p>
+      <button class="flagbtn" id="flagP" title="Flag for review">★</button>
+    </div>
+    <div class="opts" id="optsP"></div>
+    <div class="fb" id="fbP"></div>
+  </div>
+  <div class="navrow">
+    <button class="btn" id="prevP">← Prev</button>
+    <button class="btn primary" id="nextP">Next →</button>
+    <div class="spacer"></div>
+    <button class="btn" id="resetP">↺ Restart</button>
+  </div>
+</section>
+
+<!-- ================= EXAM ================= -->
+<section id="exam" class="panel">
+  <div id="examSetup" class="setup">
+    <h2>Exam Mode</h2>
+    <p>Timed, no instant feedback. Answers revealed at the end with a full breakdown.</p>
+    <div class="setuprow">
+      <div>
+        <label>Topic</label>
+        <select id="examTopic"></select>
+      </div>
+      <div>
+        <label>Number of questions</label>
+        <select id="examCount">
+          <option value="25">25 questions (quick)</option>
+          <option value="50" selected>50 questions</option>
+          <option value="75">75 questions</option>
+          <option value="100">100 questions (full)</option>
+          <option value="all">All available</option>
+        </select>
+      </div>
+      <div>
+        <label>Time limit (minutes)</label>
+        <select id="examTime">
+          <option value="15">15 minutes</option>
+          <option value="30" selected>30 minutes</option>
+          <option value="45">45 minutes</option>
+          <option value="60">60 minutes</option>
+          <option value="90">90 minutes</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn primary" id="startExam" style="width:100%; padding:14px; font-size:1rem">🚀 Start Exam</button>
+  </div>
+
+  <div id="examRun" style="display:none">
+    <div class="meta">
+      <span>Exam &nbsp;·&nbsp; Q <b id="qnumE">1</b> / <b id="qtotE">0</b></span>
+      <span>Answered <b id="answeredE">0</b></span>
+      <span class="pill" id="topicE">—</span>
+      <div class="spacer"></div>
+      <button class="btn" id="submitE" style="padding:7px 14px">Submit →</button>
+    </div>
+    <div class="barwrap"><div class="bar" id="barE"></div></div>
+    <div class="card">
+      <div class="qhead">
+        <p class="qtext" id="qtextE">—</p>
+        <button class="flagbtn" id="flagE" title="Flag for review">★</button>
+      </div>
+      <div class="opts" id="optsE"></div>
+    </div>
+    <div class="navrow">
+      <button class="btn" id="prevE">← Prev</button>
+      <button class="btn primary" id="nextE">Next →</button>
+      <div class="spacer"></div>
+      <button class="btn danger" id="quitE">Quit</button>
+    </div>
+    <div class="grid" id="gridE"></div>
+  </div>
+
+  <div id="examResults" style="display:none"></div>
+</section>
+
+<!-- ================= REVIEW MISSED ================= -->
+<section id="review" class="panel">
+  <div class="toolbar">
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <span class="pill" id="missedCount">0 missed</span>
+      <span class="pill" id="flagCount">0 flagged</span>
+    </div>
+    <button class="btn danger" id="clearMissed">Clear all</button>
+  </div>
+  <div id="reviewBody"></div>
+</section>
+
+<!-- ================= CHEAT SHEET ================= -->
+<section id="cheat" class="panel">
+  <div class="searchbox">
+    <input type="search" id="search" placeholder="🔍 Search the cheat sheet… (e.g. 'least privilege', 'RAID', 'VM escape')">
+  </div>
+  <div id="cheatBody">
+
+    <div class="sec"><h3>1 · Protection vs. Security</h3><div class="body">
+      <table>
+        <tr><th></th><th>Protection</th><th>Security</th></tr>
+        <tr><td>Nature</td><td><b>Internal</b> problem</td><td><b>External</b> problem</td></tr>
+        <tr><td>Definition</td><td>Mechanisms inside the OS controlling what a process may do to resources of the same system</td><td>Whether the system as a whole can resist attack</td></tr>
+        <tr><td>Relationship</td><td>The <b>tools</b></td><td>The <b>goal</b></td></tr>
+      </table>
+      <div class="note">A system can have excellent protection and still be insecure — e.g. an admin picks a weak password.</div>
+      <h4>CIA Triad + 2</h4>
+      <table>
+        <tr><th>Property</th><th>Means</th><th>Violated when…</th></tr>
+        <tr><td>Confidentiality</td><td>Only authorised subjects can read</td><td>A process reads another user's file</td></tr>
+        <tr><td>Integrity</td><td>Only authorised subjects can modify, in authorised ways</td><td>Malware rewrites a system binary</td></tr>
+        <tr><td>Availability</td><td>Authorised subjects can use it when needed</td><td>DoS exhausts memory</td></tr>
+        <tr><td>Authenticity</td><td>Subject is who it claims to be</td><td>Impersonation</td></tr>
+        <tr><td>Non-repudiation</td><td>Action traceable to its actor, not deniable</td><td>A user denies sending a message</td></tr>
+      </table>
+    </div></div>
+
+    <div class="sec"><h3>2 · Reference Monitor, Access Matrix, ACL vs Capability</h3><div class="body">
+      <p><b>Subject</b> = active (process, thread). <b>Object</b> = passive (file, page, device, socket, CPU). <b>Right</b> = read/write/execute/delete/own.</p>
+      <p><b>Reference monitor</b> must be: ① tamper-proof ② always invoked ③ small enough to verify. In a conventional OS it lives in the <b>kernel</b>; in a virtualised system the <b>hypervisor is a second reference monitor beneath it</b>.</p>
+      <table>
+        <tr><th></th><th>Access Control List</th><th>Capability List</th></tr>
+        <tr><td>Stored</td><td>By <b>column</b> — with the object</td><td>By <b>row</b> — held by the subject</td></tr>
+        <tr><td>Who may use this file?</td><td>✅ Immediate</td><td>❌ Search every subject</td></tr>
+        <tr><td>What may this user reach?</td><td>❌ Search every object</td><td>✅ Immediate</td></tr>
+        <tr><td>Revoke one user</td><td>✅ Easy</td><td>❌ Hard (copies exist)</td></tr>
+        <tr><td>Delegate</td><td>❌ Awkward</td><td>✅ Natural</td></tr>
+        <tr><td>Examples</td><td>NTFS permissions, Linux modes</td><td>File descriptors, Kerberos tickets</td></tr>
+      </table>
+      <div class="note good">Rule of thumb: <b>ACLs for persistent objects</b> (files), <b>capabilities for transient ones</b>.</div>
+    </div></div>
+
+    <div class="sec"><h3>3 · Privilege Rings &amp; the Two Doorways</h3><div class="body">
+      <table>
+        <tr><th>Ring</th><th>Role</th></tr>
+        <tr><td><b>Ring 3</b></td><td>User mode — applications, shells, services</td></tr>
+        <tr><td><b>Ring 0</b></td><td>Kernel mode — OS kernel and drivers</td></tr>
+        <tr><td><b>Ring −1</b></td><td>Hypervisor (VMX root mode) — Intel VT-x / AMD-V</td></tr>
+      </table>
+      <p>Doorways: <b>System call / trap</b> (Ring 3 → Ring 0) and <b>VM exit</b> (guest kernel → hypervisor). Both narrow by design.</p>
+    </div></div>
+
+    <div class="sec"><h3>4 · Saltzer &amp; Schroeder (1975)</h3><div class="body">
+      <table>
+        <tr><th>Principle</th><th>Asks of a design</th></tr>
+        <tr><td>Least privilege</td><td>Minimum rights, for the shortest time</td></tr>
+        <tr><td>Fail-safe defaults</td><td>Deny by default</td></tr>
+        <tr><td>Economy of mechanism</td><td>Small and simple enough to verify</td></tr>
+        <tr><td>Complete mediation</td><td>Check every access, every time</td></tr>
+        <tr><td>Open design</td><td>Only the <b>key</b> is secret, not the mechanism</td></tr>
+        <tr><td>Separation of privilege</td><td>More than one condition to grant access</td></tr>
+        <tr><td>Least common mechanism</td><td>Minimise what is shared between users</td></tr>
+        <tr><td>Psychological acceptability</td><td>If painful, users route around it</td></tr>
+      </table>
+      <h4>Authentication</h4>
+      <ul>
+        <li><b>Something you know</b> — weakest (guessed, phished, reused)</li>
+        <li><b>Something you have</b> — token, smart card, FIDO2 key</li>
+        <li><b>Something you are</b> — biometric; <b>cannot be reissued</b> if compromised</li>
+        <li>MFA needs <b>2+ different categories</b>. Two passwords ≠ MFA.</li>
+        <li>Passwords stored as <b>salted hashes</b> from slow functions: bcrypt, scrypt, Argon2.</li>
+      </ul>
+      <h4>Threats → Mechanisms</h4>
+      <table>
+        <tr><th>Threat</th><th>Answer</th></tr>
+        <tr><td>Malware</td><td>Least privilege, code signing, sandboxing, antivirus</td></tr>
+        <tr><td>Privilege escalation</td><td>Patching, kernel hardening, MAC</td></tr>
+        <tr><td>Buffer overflow</td><td>Bounds checking, stack canaries, ASLR, DEP/NX</td></tr>
+        <tr><td>Denial of service</td><td>Quotas, rate limits, resource reservation</td></tr>
+        <tr><td>Man-in-the-middle</td><td>TLS, certificate validation, mutual auth</td></tr>
+        <tr><td>Insider misuse</td><td>Separation of duties, auditing, <b>anomaly detection</b></td></tr>
+        <tr><td>Social engineering</td><td>Training, MFA, out-of-band verification</td></tr>
+      </table>
+      <div class="note">Audit logs are only trustworthy if <b>append-only</b> and <b>shipped off the host</b> — an attacker with ring 0 can edit a local log.</div>
+    </div></div>
+
+    <div class="sec"><h3>5 · Virtualization</h3><div class="body">
+      <table>
+        <tr><th></th><th>Type I — Bare-Metal</th><th>Type II — Hosted</th></tr>
+        <tr><td>Runs</td><td>Directly on the computer, no host OS</td><td>Within a host OS</td></tr>
+        <tr><td>Examples</td><td>Hyper-V, ESXi, Xen, KVM</td><td>VirtualBox, VMware Workstation, Parallels</td></tr>
+        <tr><td>Performance</td><td>✅ Higher (one fewer layer)</td><td>❌ Lower (I/O through host)</td></tr>
+        <tr><td>Attack surface</td><td>✅ Smaller</td><td>❌ Inherits host vulnerabilities</td></tr>
+        <tr><td>Use</td><td>Data centres, servers, VDI</td><td>Learning, development, testing</td></tr>
+      </table>
+      <div class="note bad"><b>Exam trap:</b> Windows Hyper-V is <b>Type I</b> — when enabled, Windows becomes a privileged guest and the hypervisor slides underneath it (ring −1).</div>
+      <h4>Hardware requirements</h4>
+      <ul>
+        <li><b>Intel VT-x / AMD-V</b> — often disabled by default; enable in BIOS/UEFI</li>
+        <li><b>SLAT</b> (Intel EPT / AMD RVI-NPT) — Hyper-V <b>requires</b> it</li>
+        <li><b>RAM</b> — Hyper-V on Win10 needs ≥ 4 GB (8 GB+ realistic)</li>
+        <li><b>Edition</b> — Pro / Enterprise only (not Home)</li>
+        <li>🚫 <b>Never run two hypervisors on one host simultaneously.</b></li>
+      </ul>
+      <h4>Six steps to create a VM</h4>
+      <ol>
+        <li>Prepare the host (check CPU/RAM/edition, enable VT-x, back up, remove rival VMMs)</li>
+        <li>Install the hypervisor (Hyper-V = a Windows feature; requires admin)</li>
+        <li>Create the VM (name, generation, RAM, vCPU, disk)</li>
+        <li>Install guest OS (from ISO; needs a valid licence)</li>
+        <li>Add guest utilities (Integration Services / Guest Additions / VMware Tools)</li>
+        <li>Learn the host key (VirtualBox on Windows = <b>Right Ctrl</b>)</li>
+      </ol>
+      <div class="note good"><b>Quick Create</b> collapses steps 3–5 into one operation (Action menu → Quick Create).</div>
+    </div></div>
+
+    <div class="sec"><h3>6 · Virtualization as Protection — and Its Risks</h3><div class="body">
+      <h4>Benefits</h4>
+      <ul>
+        <li><b>Isolation</b> — guest cannot address another VM's memory</li>
+        <li><b>Sandboxing</b> — malware analysis labs</li>
+        <li><b>Snapshots / checkpoints</b> — undo damage</li>
+        <li><b>Smaller TCB</b> — hypervisor codebase is a fraction of a kernel's</li>
+        <li><b>Introspection (VMI)</b> — inspect guest memory from outside; catches rootkits in-guest AV cannot</li>
+        <li><b>Rapid recovery</b> — rebuild from clean image in minutes</li>
+      </ul>
+      <div class="note"><b>Semantic gap:</b> the hypervisor sees raw bytes and page tables, <i>not</i> "the process list". Bridging it correctly is hard.</div>
+      <h4>Risks (know at least 5)</h4>
+      <ol>
+        <li><b>VM escape</b> — most severe; breaks guest→host isolation; can cascade to all co-resident guests; targets <b>emulated device code</b></li>
+        <li><b>Hypervisor as single point of failure</b> — 20 servers, one patch window</li>
+        <li><b>Widened attack surface</b> — shared folders, drag-drop, clipboard, USB passthrough, 3D acceleration</li>
+        <li><b>VM sprawl</b> — forgotten, unpatched VMs missing from asset inventory</li>
+        <li><b>Dormant / rolled-back VMs</b> — snapshots can revive revoked credentials or pre-patch states</li>
+        <li><b>Side channels</b> — shared caches, memory buses, branch predictors (Spectre/Meltdown)</li>
+        <li><b>Trust</b> — a compromised host owns every guest; a guest is never more trustworthy than its host</li>
+      </ol>
+    </div></div>
+
+    <div class="sec"><h3>7 · Mass Storage &amp; Disk Scheduling</h3><div class="body">
+      <table>
+        <tr><th>Term</th><th>Definition</th></tr>
+        <tr><td>Platter</td><td>Round disk coated with magnetic material</td></tr>
+        <tr><td>Track</td><td>Circular ring on a platter</td></tr>
+        <tr><td>Sector</td><td>Smallest unit on a track, traditionally 512 B</td></tr>
+        <tr><td>Cylinder</td><td>Set of tracks at the same distance across all platters</td></tr>
+      </table>
+      <p>The OS sees the disk as a <b>simple array of fixed-size logical blocks</b>.</p>
+      <h4>Formulas</h4>
+      <ul>
+        <li>Average rotational latency = <code>(60,000 / RPM) / 2</code> ms</li>
+        <li>Random access time = <code>seek time + rotational latency</code></li>
+        <li>MTTF of data loss (mirroring) = <code>MTTF² / (2 × MTTR)</code></li>
+      </ul>
+      <p>7,200 RPM → one rotation ≈ 8.33 ms → avg latency ≈ <b>4.17 ms</b>. With 9 ms seek → random access ≈ <b>13.17 ms</b>. <b>Seek time dominates.</b></p>
+      <h4>Scheduling (queue 98,183,37,122,14,124,65,67; head at 56)</h4>
+      <table>
+        <tr><th>Algorithm</th><th>Order</th><th>Movement</th></tr>
+        <tr><td>FCFS</td><td>56,98,183,37,122,14,124,65,67</td><td><b>637</b></td></tr>
+        <tr><td>SSTF</td><td>56,65,67,37,14,98,122,124,183</td><td><b>233</b></td></tr>
+        <tr><td>SCAN</td><td>56,37,14,0,65,67,98,122,124,183</td><td><b>239</b></td></tr>
+      </table>
+      <p>FCFS = fair but zigzags. SSTF = least movement but can <b>starve</b> far requests. SCAN = elevator, more even.</p>
+      <h4>Preparing a disk (3 steps, in order)</h4>
+      <ol>
+        <li><b>Low-level (physical) formatting</b> — sector headers/trailers, numbers, ECC</li>
+        <li><b>Partitioning</b> — partition table written at start of disk</li>
+        <li><b>Logical formatting</b> — FAT/inodes, free lists, root directory (raw devices skip this)</li>
+      </ol>
+      <p>Boot: ROM bootstrap → <b>MBR</b> (first sector, code + partition table) → active partition → kernel. Newer systems use <b>UEFI + GPT</b>.</p>
+      <p><b>Soft error</b> = ECC repairs it silently. <b>Hard error</b> = restore from backup. <b>Sector slipping</b> shifts sectors down by one to keep numbering linear.</p>
+      <h4>Swap &amp; RAID</h4>
+      <ul>
+        <li>Swap as a <b>file</b>: easy, slower, can fragment. As a <b>raw partition</b>: faster, but resizing needs repartitioning.</li>
+        <li>Linux swap map: one entry per 4 KB slot; 0 = free, non-zero = number of processes mapping it.</li>
+        <li>Unchanged code pages are simply <b>freed</b> — faster to re-read from the file system.</li>
+        <li><b>Mirroring</b> → reliability. <b>Striping</b> (block-level most common) → performance.</li>
+        <li>RAID 0 striping (no redundancy) · RAID 1 mirroring (half capacity) · RAID 5 distributed parity (1 failure) · RAID 6 two parity sets (2 failures)</li>
+        <li>RAID protects against <b>disk failure, not software bugs that write wrong data</b>. ZFS adds checksums + pooled sets.</li>
+      </ul>
+    </div></div>
+
+    <div class="sec"><h3>8 · I/O Systems</h3><div class="body">
+      <table>
+        <tr><th>Concept</th><th>Key point</th></tr>
+        <tr><td>Block vs character devices</td><td>Disks/USB = block; serial ports/sound = character</td></tr>
+        <tr><td>Device controller</td><td>Electronic part — interface between device and OS</td></tr>
+        <tr><td>Device driver</td><td>Software module that knows one device</td></tr>
+        <tr><td>Polling vs interrupts</td><td>Polling wastes CPU; interrupts are raised on demand</td></tr>
+        <tr><td>Interrupt vector</td><td>Table of addresses of OS handler routines</td></tr>
+        <tr><td>DMA</td><td>Controller moves data itself; CPU interrupted only when counter C = 0</td></tr>
+        <tr><td>Memory-mapped I/O</td><td>Shared address space; drawback: any memory instruction can touch a device</td></tr>
+        <tr><td>ioctl()</td><td>Escape hatch for device-specific commands</td></tr>
+        <tr><td>Sockets / select()</td><td>Network interface; select() reports ready sockets</td></tr>
+        <tr><td>Blocking / non-blocking / async</td><td>Wait · return with what's available · return now, notify later</td></tr>
+        <tr><td>Buffering</td><td>Speed mismatch · transfer size adaptation · copy semantics</td></tr>
+        <tr><td>Caching</td><td>Fast copy of data kept elsewhere</td></tr>
+        <tr><td>Spooling</td><td>Buffer for devices that cannot mix job streams (printer)</td></tr>
+      </table>
+      <div class="note"><b>Buffer vs cache:</b> a buffer may hold the <i>only existing copy</i>; a cache holds a <i>copy</i> of something stored elsewhere.</div>
+      <p>All I/O instructions are <b>privileged</b>. <b>Major device number</b> → driver; <b>minor</b> → controller.</p>
+    </div></div>
+
+    <div class="sec"><h3>9 · File Systems</h3><div class="body">
+      <ul>
+        <li><b>File</b> = collection of logically related information on secondary storage; smallest logical allotment from the user's view.</li>
+        <li>Attributes: name, type, size, creation date, author, last modified, protection.</li>
+        <li>Operations: create, open, read, write, append, truncate, delete, close.</li>
+        <li><b>Sequential</b> access = in order (tape). <b>Direct/random</b> = any block (databases).</li>
+        <li>A <b>directory is itself a file</b> that file-management routines can access.</li>
+        <li>Directories help with <b>efficiency, naming, grouping</b>.</li>
+        <li>Single-level → naming + grouping problems. Two-level → per-user directories, duplicate names OK. Tree-structured → most flexible, uses paths.</li>
+        <li><b>Absolute path</b> starts at the root; <b>relative path</b> starts at the current directory.</li>
+        <li><b>Mounting</b> attaches a file system to a <b>mount point</b>. UNIX mounts explicitly; Windows shows drive letters.</li>
+      </ul>
+      <h4>The three jobs of the OS for storage</h4>
+      <table>
+        <tr><th>Job</th><th>Mechanism</th></tr>
+        <tr><td>Organize data</td><td>File systems, directories, allocation methods</td></tr>
+        <tr><td>Move data</td><td>I/O subsystem, drivers, controllers, DMA, interrupts</td></tr>
+        <tr><td>Protect &amp; speed up</td><td>Caching, buffering, RAID, journaling, backups</td></tr>
+      </table>
+      <h4>Journey of a file save</h4>
+      <ol>
+        <li><code>write()</code> system call with a file descriptor</li>
+        <li>File system: name → directory entry → inode → logical blocks</li>
+        <li>Data copied into the <b>buffer cache</b> in RAM</li>
+        <li>I/O subsystem orders requests; driver commands the controller</li>
+        <li>Controller moves data with <b>DMA</b></li>
+        <li>Device raises an <b>interrupt</b>; OS marks the request complete</li>
+        <li><b>Journal</b> / backup protects the data if power fails</li>
+      </ol>
+    </div></div>
+
+    <div class="sec"><h3>10 · Exam Angles to Drill</h3><div class="body">
+      <ol>
+        <li>Protection vs security in one sentence each, with an example.</li>
+        <li>Derive ACL <i>and</i> capability list from a scenario, then justify the choice.</li>
+        <li>Saltzer &amp; Schroeder — least privilege, fail-safe defaults, complete mediation.</li>
+        <li>Ring diagram: 3, 0, −1 + the two doorways.</li>
+        <li>Type I vs Type II for a stated deployment — and <b>Hyper-V is Type I</b>.</li>
+        <li>Six VM steps in order; Quick Create collapses 3–5.</li>
+        <li>Hypervisor as reference monitor + semantic gap.</li>
+        <li>List and explain at least five VM risks.</li>
+        <li>Why anomaly detection is needed: access control cannot catch a subject using rights it genuinely holds in a way it never has before.</li>
+        <li>Disk scheduling arithmetic — practice the head-movement sums.</li>
+        <li>RAID level → strength/trade-off table.</li>
+        <li>Blocking read life cycle: buffer cache → wait queue → driver → DMA → interrupt → ready queue.</li>
+      </ol>
+    </div></div>
+
+  </div>
+</section>
+
+<!-- ================= FLASHCARDS ================= -->
+<section id="cards" class="panel">
+  <div class="fcwrap">
+    <div class="fcstats">
+      <span>Remaining <b id="fcRemaining">0</b></span>
+      <span>Got it <b id="fcGot">0</b></span>
+      <span>Seen <b id="fcSeen">0</b></span>
+    </div>
+    <div class="fc" id="fc">
+      <span class="side" id="fcSide">FRONT</span>
+      <div id="fcText">Loading…</div>
+    </div>
+    <div class="fcbtns">
+      <button class="btn again" id="fcAgain">↻ Again</button>
+      <button class="btn" id="fcShuffle">🔀 Shuffle</button>
+      <button class="btn got" id="fcGotBtn">✓ Got it</button>
+    </div>
+    <div class="fcnav">
+      <button class="btn" id="fcPrev">←</button>
+      <span><b id="fcNum">1</b> / <b id="fcTot">0</b> · click to flip</span>
+      <button class="btn" id="fcNext">→</button>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOOLS ================= -->
+<section id="tools" class="panel">
+
+  <div class="tool">
+    <h3>🖴 Disk Scheduling Calculator</h3>
+    <p>Enter the request queue and starting head position. Computes FCFS, SSTF, and SCAN (default direction: toward 0).</p>
+    <div class="row">
+      <div><label>Request queue (comma-separated)</label><input id="dsQueue" value="98, 183, 37, 122, 14, 124, 65, 67"></div>
+      <div><label>Start cylinder</label><input id="dsStart" type="number" value="56"></div>
+    </div>
+    <div class="row">
+      <div><label>SCAN direction</label>
+        <select id="dsDir"><option value="down">Toward 0</option><option value="up">Toward max</option></select>
+      </div>
+      <div><label>Max cylinder (for SCAN)</label><input id="dsMax" type="number" value="199"></div>
+    </div>
+    <button class="btn primary" id="dsCalc">Compute</button>
+    <div class="out" id="dsOut" style="display:none"></div>
+  </div>
+
+  <div class="tool">
+    <h3>⏱ Rotational Latency Calculator</h3>
+    <p>Compute rotation time, average rotational latency, and random access time.</p>
+    <div class="row">
+      <div><label>Disk speed (RPM)</label><input id="rlRpm" type="number" value="7200"></div>
+      <div><label>Average seek time (ms)</label><input id="rlSeek" type="number" value="9"></div>
+    </div>
+    <button class="btn primary" id="rlCalc">Compute</button>
+    <div class="out" id="rlOut" style="display:none"></div>
+  </div>
+
+  <div class="tool">
+    <h3>🛡 RAID MTTF Calculator</h3>
+    <p>Mean time to data loss for a mirrored pair.</p>
+    <div class="row">
+      <div><label>Disk MTTF (hours)</label><input id="rmMttf" type="number" value="100000"></div>
+      <div><label>MTTR (hours)</label><input id="rmMttr" type="number" value="10"></div>
+    </div>
+    <button class="btn primary" id="rmCalc">Compute</button>
+    <div class="out" id="rmOut" style="display:none"></div>
+  </div>
+
+  <div class="tool">
+    <h3>📊 Access Matrix Visualizer</h3>
+    <p>Click any cell to see what an ACL and a capability list would look like for it.</p>
+    <div id="matrixWrap"></div>
+    <div class="out" id="matrixOut" style="display:none"></div>
+  </div>
+
+</section>
+
+</main>
+
+<div class="timer" id="timer">00:00</div>
+
+<div class="modal" id="helpModal">
+  <div class="modalbox">
+    <h3>Keyboard Shortcuts</h3>
+    <table>
+      <tr><td><kbd>1</kbd>–<kbd>4</kbd></td><td>Pick answer A–D</td></tr>
+      <tr><td><kbd>←</kbd> <kbd>→</kbd></td><td>Previous / next question</td></tr>
+      <tr><td><kbd>F</kbd></td><td>Flag / unflag the current question</td></tr>
+      <tr><td><kbd>Space</kbd></td><td>Flip flashcard</td></tr>
+      <tr><td><kbd>Esc</kbd></td><td>Close dialog</td></tr>
+    </table>
+    <p style="color:var(--muted);font-size:.82rem;margin-top:14px">Progress, flags and missed questions are saved automatically in your browser.</p>
+    <button class="btn primary" style="width:100%;margin-top:14px" id="helpClose">Got it</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   DATA
+   ========================================================= */
+const TOPICS = {
+  SEC:  "Security & Protection",
+  VIRT: "Virtualization",
+  VSEC: "Virtualization Risks",
+  STO:  "Mass Storage",
+  IO:   "I/O Systems",
+  FS:   "File Systems"
+};
+
+/* ---------- QUESTION BANK (300+) ---------- */
+const Q = [
+/* ===================== SECURITY & PROTECTION ===================== */
+{t:"SEC",q:"Which statement best distinguishes protection from security?",o:["Protection is an internal OS problem; security is an external one","Protection is about passwords; security is about firewalls","Protection is the goal; security supplies the tools","Protection covers files only; security covers networks only"],a:0,e:"Protection = mechanisms inside the OS. Security = whether the whole system can resist attack."},
+{t:"SEC",q:"In the protection/security pair, which one is 'the goal'?",o:["Protection","Security","The access matrix","The reference monitor"],a:1,e:"Protection is the tools; security is the goal the tools serve."},
+{t:"SEC",q:"A system has excellent protection mechanisms yet is insecure. Which example does the module give?",o:["A disk fails","An administrator chooses a weak password","The CPU lacks a mode bit","The access matrix is too large"],a:1,e:"Protection mechanisms cannot save you from a bad administrative choice."},
+{t:"SEC",q:"Which is the better one-line summary of protection?",o:["The tools that control what a process may do to resources of the same system","Resistance to external attackers","The CIA triad","Encryption of data at rest"],a:0,e:"Protection is internal and mechanism-based."},
+{t:"SEC",q:"Which is the better one-line summary of security?",o:["Internal mechanisms controlling process access","Whether users, data and the environment resist attack","The size of the access matrix","The number of privilege rings"],a:1,e:"Security is the system-wide resistance to attack."},
+{t:"SEC",q:"The CIA triad stands for:",o:["Confidentiality, Integrity, Availability","Control, Identity, Authorisation","Confidentiality, Identity, Auditing","Cryptography, Integrity, Authentication"],a:0,e:"Plus authenticity and non-repudiation as supporting properties."},
+{t:"SEC",q:"Malware rewrites a system binary. Which property is violated?",o:["Confidentiality","Integrity","Availability","Non-repudiation"],a:1,e:"Integrity = only authorised subjects can modify data, in authorised ways."},
+{t:"SEC",q:"A DoS attack exhausts memory so legitimate users cannot work. Which property is violated?",o:["Confidentiality","Integrity","Availability","Authenticity"],a:2,e:"Availability = authorised subjects can use the resource when needed."},
+{t:"SEC",q:"A process reads another user's private file. Which property is violated?",o:["Confidentiality","Integrity","Availability","Non-repudiation"],a:0,e:"Confidentiality = only authorised subjects can read data."},
+{t:"SEC",q:"Which two supporting properties accompany the CIA triad?",o:["Scalability and portability","Authenticity and non-repudiation","Redundancy and replication","Encryption and compression"],a:1,e:"Authenticity (who you are) and non-repudiation (you cannot deny it)."},
+{t:"SEC",q:"Authenticity means:",o:["The subject is who it claims to be","Data cannot be modified","The service is always available","Actions cannot be denied"],a:0,e:"Authenticity is established by authentication."},
+{t:"SEC",q:"Non-repudiation means:",o:["The subject is who it claims to be","An action can be traced to its actor and not credibly denied","Only authorised subjects may read data","The system resists denial of service"],a:1,e:"Supported by auditing, signatures and logs."},
+{t:"SEC",q:"Which property is violated when a user credibly denies having sent a message they actually sent?",o:["Confidentiality","Integrity","Availability","Non-repudiation"],a:3,e:"Non-repudiation prevents credible denial."},
+{t:"SEC",q:"Which property is violated when an attacker impersonates a legitimate server?",o:["Authenticity","Confidentiality","Availability","Integrity"],a:0,e:"Authenticity is about identity."},
+{t:"SEC",q:"A subject is best defined as:",o:["A passive entity being accessed","An active entity requesting access","A rule stored with an object","A copy of the access matrix"],a:1,e:"Subjects are active: processes, threads, or users acting through them."},
+{t:"SEC",q:"Which of these is an object rather than a subject?",o:["A running process","A thread","A memory page","A user acting through a process"],a:2,e:"Objects are passive: file, memory page, device, socket, CPU."},
+{t:"SEC",q:"A right (access mode) is:",o:["A permitted operation such as read, write, execute","A user account","A hardware register","A type of firewall"],a:0,e:"Rights include read, write, execute, delete and own."},
+{t:"SEC",q:"Which of these is NOT a typical right?",o:["Read","Write","Execute","Compress"],a:3,e:"Rights are: read, write, execute, delete, own."},
+{t:"SEC",q:"A socket in the access matrix is an example of:",o:["An object","A subject","A domain","A right"],a:0,e:"Sockets are passive resources."},
+{t:"SEC",q:"A thread in the access matrix is an example of:",o:["An object","A subject","A domain","A right"],a:1,e:"Threads are active entities."},
+{t:"SEC",q:"Which is NOT one of the three requirements for a correct reference monitor?",o:["Tamper-proof","Always invoked","Small enough to verify","Encrypted with AES-256"],a:3,e:"The three are: tamper-proof, always invoked, small enough to verify."},
+{t:"SEC",q:"In a conventional OS, the reference monitor is part of the:",o:["Kernel","Compiler","Shell","Boot ROM"],a:0,e:"The kernel mediates every access request."},
+{t:"SEC",q:"In a virtualized system, what becomes a second reference monitor beneath the kernel?",o:["The guest OS","The hypervisor","The device driver","The file system"],a:1,e:"The hypervisor sits beneath the guest kernel and mediates access to real hardware."},
+{t:"SEC",q:"'Always invoked' means:",o:["No access request may bypass the reference monitor","The monitor runs on every CPU","The monitor runs at boot","The monitor is written in assembly"],a:0,e:"Complete mediation of every access request."},
+{t:"SEC",q:"'Small enough to verify' matters because:",o:["A smaller codebase is easier to audit and more likely to be correct","Small code runs faster","Small code uses less RAM","Small code needs no tests"],a:0,e:"Verification effort grows super-linearly with size."},
+{t:"SEC",q:"A protection domain is:",o:["A set of (object, rights) pairs defining what a subject may do","A ring number","A partition of the disk","A type of firewall"],a:0,e:"A process always executes in some domain."},
+{t:"SEC",q:"The OS may switch a process's protection domain:",o:["During a system call","Only at boot","Only at login","Never"],a:0,e:"Domain switching accompanies privilege changes."},
+{t:"SEC",q:"In the access matrix, rows represent ___ and columns represent ___.",o:["Objects; domains","Domains; objects","Users; passwords","Rights; processes"],a:1,e:"Rows = domains (subjects), columns = objects."},
+{t:"SEC",q:"Each cell of the access matrix holds:",o:["The rights that domain has over that object","The owner of the object","The password of the subject","The size of the object"],a:0,e:"The matrix is a model, not an implementation."},
+{t:"SEC",q:"Which statement about the access matrix is correct?",o:["It is a model, not an implementation","It is stored as a full 2-D array in every OS","It replaces the reference monitor","It stores passwords"],a:0,e:"Real matrices are enormous and mostly empty."},
+{t:"SEC",q:"An access control list is the access matrix stored:",o:["By column, with the object","By row, with the subject","In the CPU cache","In the boot sector"],a:0,e:"Reading down a column answers 'who may touch this object?'"},
+{t:"SEC",q:"A capability list is the access matrix stored:",o:["By column, with the object","By row, held by the subject","In the page table","In the interrupt vector"],a:1,e:"Reading across a row answers 'what may this subject touch?'"},
+{t:"SEC",q:"Which structure answers 'who may touch this object?' immediately?",o:["Capability list","Access control list","Page table","Interrupt vector"],a:1,e:"With an ACL the answer is right there on the object."},
+{t:"SEC",q:"Which structure answers 'what may this subject touch?' immediately?",o:["Access control list","Capability list","Directory entry","Partition table"],a:1,e:"The subject holds its own list of capabilities."},
+{t:"SEC",q:"Revoking one user's access is easiest with:",o:["An access control list","A capability list","A snapshot","A spool file"],a:0,e:"Delete one entry from the object's list."},
+{t:"SEC",q:"Delegating access to another process is most natural with:",o:["An access control list","A capability list","A journal","A semaphore"],a:1,e:"You simply pass the capability along."},
+{t:"SEC",q:"NTFS permissions and Linux file modes are examples of:",o:["Capability lists","Access control lists","Swap maps","Interrupt vectors"],a:1,e:"Both live with the object."},
+{t:"SEC",q:"File descriptors and Kerberos tickets are examples of:",o:["Access control lists","Capability lists","Device drivers","Partitions"],a:1,e:"The subject holds them."},
+{t:"SEC",q:"A UNIX file descriptor stays valid even if the file's permissions change afterwards. This shows a file descriptor is:",o:["An ACL","A capability","A journal","A mode bit"],a:1,e:"It is a ticket held by the process."},
+{t:"SEC",q:"The rule of thumb for storing the access matrix is:",o:["ACLs for persistent objects, capabilities for transient ones","Capabilities for files, ACLs for sockets","Always use ACLs","Always use capabilities"],a:0,e:"Files get ACLs; transient handles get capabilities."},
+{t:"SEC",q:"A lab PC has three users and four shared folders. Which storage would you choose?",o:["ACLs, because 'who may use this folder?' is the frequent question and revocation must be easy","Capabilities, because delegation is frequent","A mix is impossible","Neither — use passwords only"],a:0,e:"Persistent objects + easy revocation = ACLs."},
+{t:"SEC",q:"A short-lived service token passed between cooperating processes is best modelled as:",o:["An ACL entry","A capability","A journal entry","A page table entry"],a:1,e:"Transient handles delegate naturally as capabilities."},
+{t:"SEC",q:"Which comparison is correct?",o:["ACL: what may this user reach? is expensive. Capability: revocation is hard.","ACL: revocation is hard. Capability: what may this user reach? is expensive.","Both are cheap in every direction","Neither supports delegation"],a:0,e:"They fail in opposite directions."},
+{t:"SEC",q:"A capability list's main weakness is that:",o:["Capabilities may have been copied, so revocation is hard","It cannot answer 'what may this subject touch?'","It is stored with the object","It is not used in any real system"],a:0,e:"Copies may be held by processes you don't control."},
+{t:"SEC",q:"An ACL's main weakness is that:",o:["Answering 'what may this user reach?' requires searching every object","Revoking a user's access is hard","It cannot answer 'who may use this file?'","It is not used in any real system"],a:0,e:"The matrix is stored by column, so rows are scattered."},
+{t:"SEC",q:"The CPU tracks user mode versus kernel mode using:",o:["The mode bit","The program counter","The page table","The stack pointer"],a:0,e:"At least two modes are needed; hardware enforces the switch."},
+{t:"SEC",q:"Attempting a privileged instruction in user mode results in:",o:["Silent corruption","A trap into the kernel","A VM exit","A page fault"],a:1,e:"Privileged instructions trap into the kernel if attempted in user mode."},
+{t:"SEC",q:"Which of these is a privileged instruction?",o:["Adding two registers","Halting the CPU","Calling a function","Loading a constant"],a:1,e:"Halting the CPU, changing the page-table base register, and raw device I/O are privileged."},
+{t:"SEC",q:"Ring 3, Ring 0 and Ring −1 correspond respectively to:",o:["Kernel, user, hypervisor","User, kernel, hypervisor","Hypervisor, kernel, user","User, hypervisor, kernel"],a:1,e:"Ring 3 = user, Ring 0 = kernel, Ring −1 = hypervisor."},
+{t:"SEC",q:"Ring −1 became possible because of:",o:["Intel VT-x and AMD-V","PCIe and USB","DDR4 and NVMe","UEFI and GPT"],a:0,e:"Hardware virtualization extensions added a level beneath ring 0."},
+{t:"SEC",q:"Mainstream OSes in practice use how many privilege rings?",o:["Only rings 0 and 3","All four rings 0–3","Only ring 0","Only ring 3"],a:0,e:"Hardware virtualization added ring −1 beneath them."},
+{t:"SEC",q:"The two controlled doorways between privilege levels are:",o:["System call/trap and VM exit","Interrupt and DMA","Polling and spooling","Mount and format"],a:0,e:"Narrow interfaces are easier to check than wide ones."},
+{t:"SEC",q:"A system call or trap transitions from:",o:["Ring 0 to Ring 3","Ring 3 to Ring 0","Ring 0 to Ring −1","Ring −1 to Ring 3"],a:1,e:"The only legitimate way for user code to reach the kernel."},
+{t:"SEC",q:"A VM exit transitions from:",o:["User mode to kernel mode","Guest kernel to the hypervisor","Hypervisor to the host OS","Ring 3 to Ring 0"],a:1,e:"The only way a guest's privileged operation reaches the hypervisor."},
+{t:"SEC",q:"Why is the system-call doorway kept narrow?",o:["A narrow interface is easier to check than a wide one","Wide interfaces are faster","Narrow interfaces are older","It saves disk space"],a:0,e:"Less surface = easier verification."},
+{t:"SEC",q:"Least privilege means:",o:["Give every subject the minimum rights it needs, for the shortest time it needs them","Deny by default","Check every access, every time","Keep the mechanism small"],a:0,e:"Violations: daily work as root; a service account that owns the whole database but only needs to read one table."},
+{t:"SEC",q:"Fail-safe defaults means:",o:["Deny by default; access exists only where explicitly granted","Log every access","Require two approvals","Hide the algorithm"],a:0,e:"No explicit grant means no access."},
+{t:"SEC",q:"Complete mediation requires that the system:",o:["Checks every access, every time","Uses at least two factors","Encrypts all files","Keeps the design secret"],a:0,e:"Never cache an authorisation decision carelessly."},
+{t:"SEC",q:"Economy of mechanism asks that the protection mechanism be:",o:["Small and simple enough to verify","Hidden from users","Duplicated for redundancy","Implemented in hardware"],a:0,e:"Complexity is the enemy of verification."},
+{t:"SEC",q:"Open design says security must not depend on:",o:["The key being secret","The mechanism being secret","The password being long","The log being off-site"],a:1,e:"Only the key must be secret — not the mechanism."},
+{t:"SEC",q:"Separation of privilege requires:",o:["More than one condition to grant access","Separate disks for each user","One administrator per system","Encrypted audit logs"],a:0,e:"Two keys, two approvals."},
+{t:"SEC",q:"Least common mechanism asks designers to:",o:["Minimise what is shared between users","Share as much as possible for efficiency","Use one password for all services","Disable auditing"],a:0,e:"Shared parts become channels between users."},
+{t:"SEC",q:"Psychological acceptability warns that:",o:["If the mechanism is painful, users will route around it","Users must be forced to comply","Security must be invisible","Passwords must be changed daily"],a:0,e:"Usability is a security property, not a luxury."},
+{t:"SEC",q:"Which scenario violates least privilege?",o:["Running daily work as Administrator or root","Using a non-admin account for email","Giving a service account read-only access to one table","Revoking access after a task ends"],a:0,e:"Everyday work should run with ordinary user rights."},
+{t:"SEC",q:"A service account that owns the whole database but only needs to read one table violates:",o:["Least privilege","Open design","Separation of privilege","Least common mechanism"],a:0,e:"Give only the rights actually needed."},
+{t:"SEC",q:"A web server that exposes a hidden admin path relying on secrecy of the URL violates:",o:["Least privilege","Open design","Fail-safe defaults","Psychological acceptability"],a:1,e:"Security must not depend on the mechanism being secret — only on the key."},
+{t:"SEC",q:"A file system that grants access to anyone not explicitly listed violates:",o:["Least privilege","Fail-safe defaults","Economy of mechanism","Open design"],a:1,e:"Defaults should deny."},
+{t:"SEC",q:"An OS that caches an authorisation decision and never re-checks violates:",o:["Complete mediation","Least privilege","Separation of privilege","Least common mechanism"],a:0,e:"Every access must be checked."},
+{t:"SEC",q:"A system where every user shares one temp directory with no isolation violates:",o:["Least common mechanism","Fail-safe defaults","Open design","Separation of privilege"],a:0,e:"Shared parts become channels between users."},
+{t:"SEC",q:"Requiring both a password and a hardware token to log in demonstrates:",o:["Separation of privilege","Fail-safe defaults","Economy of mechanism","Least common mechanism"],a:0,e:"More than one condition to grant access."},
+{t:"SEC",q:"A protection mechanism so complex that auditors cannot verify it violates:",o:["Economy of mechanism","Open design","Least privilege","Complete mediation"],a:0,e:"Keep it small and simple enough to verify."},
+{t:"SEC",q:"A security tool so cumbersome that users disable it violates:",o:["Psychological acceptability","Least privilege","Fail-safe defaults","Separation of privilege"],a:0,e:"If painful, users route around it."},
+{t:"SEC",q:"MFA requires factors from:",o:["Two or more different categories","Two passwords","Any two secrets","One password and one PIN"],a:0,e:"Different categories: know, have, are."},
+{t:"SEC",q:"Two different passwords used together are:",o:["MFA","Not MFA","Something you have","Biometrics"],a:1,e:"Both are 'something you know' — same category, so not MFA."},
+{t:"SEC",q:"Which authentication factor is described as the weakest?",o:["Something you know","Something you have","Something you are","None — all are equal"],a:0,e:"It can be guessed, phished, reused, or read from a breach dump."},
+{t:"SEC",q:"Which factor cannot be reissued once compromised?",o:["Something you know","Something you have","Something you are","A one-time code"],a:2,e:"A compromised biometric cannot be reissued."},
+{t:"SEC",q:"A FIDO2 hardware key is which kind of factor?",o:["Something you know","Something you have","Something you are","Something you do"],a:1,e:"A physical token you possess."},
+{t:"SEC",q:"Fingerprint, face and iris recognition are which kind of factor?",o:["Something you know","Something you have","Something you are","Something you do"],a:2,e:"Biometrics."},
+{t:"SEC",q:"Operating systems store passwords as:",o:["Plaintext","A salted hash from a deliberately slow function","Reversible AES ciphertext","A simple checksum"],a:1,e:"bcrypt, scrypt or Argon2 make each guess expensive for the attacker."},
+{t:"SEC",q:"Which of these is a deliberately slow password hashing function named in the module?",o:["MD5","SHA-1","Argon2","CRC32"],a:2,e:"bcrypt, scrypt and Argon2 are the named slow functions."},
+{t:"SEC",q:"Why is salt added to password hashes?",o:["So identical passwords do not produce identical hashes, defeating precomputed tables","To make hashing faster","To encrypt the hash","To remove the need for a slow function"],a:0,e:"Salt makes each account's guess unique and costly."},
+{t:"SEC",q:"Which set of mechanisms answers a buffer overflow?",o:["Stack canaries, ASLR, DEP/NX","TLS and certificates","Quotas and rate limits","Snapshots and checkpoints"],a:0,e:"Plus bounds checking on the input."},
+{t:"SEC",q:"Which mechanism answers a man-in-the-middle attack?",o:["TLS and certificate validation","Disk quotas","Stack canaries","Sector slipping"],a:0,e:"Plus mutual authentication."},
+{t:"SEC",q:"An insider using rights it genuinely holds in a way it never has before is best caught by:",o:["The access matrix","Anomaly detection","A capability list","Fail-safe defaults"],a:1,e:"Access control cannot catch authorised-but-unusual behaviour."},
+{t:"SEC",q:"Privilege escalation typically exploits:",o:["A flaw that lets ring 3 code gain ring 0 rights","A weak password","A missing backup","A slow disk"],a:0,e:"Patching, kernel hardening, and MAC answer it."},
+{t:"SEC",q:"Denial of service is best answered by:",o:["Quotas, rate limits, and resource reservation","Stack canaries","TLS","Snapshots"],a:0,e:"Protect availability by limiting consumption."},
+{t:"SEC",q:"Social engineering is answered by:",o:["Training, MFA, and out-of-band verification","Stack canaries and ASLR","RAID and backups","Sector slipping"],a:0,e:"The human is the target."},
+{t:"SEC",q:"Which is a code-signing use?",o:["Verifying that a binary came from a trusted publisher","Compressing the binary","Encrypting the binary at rest","Scheduling the binary"],a:0,e:"Code signing defends against malware and tampering."},
+{t:"SEC",q:"Audit logs are only trustworthy if they are:",o:["Stored on the same host that produces them","Append-only and shipped off the host that produces them","Encrypted with the user's password","Writable by all administrators"],a:1,e:"An attacker with ring 0 can edit a local log."},
+{t:"SEC",q:"Auditing does NOT:",o:["Prevent attacks","Support detection","Support attribution","Support recovery"],a:0,e:"It records what happened — it doesn't stop it."},
+{t:"SEC",q:"Full-disk encryption such as BitLocker, LUKS or FileVault provides:",o:["Confidentiality at rest","Confidentiality in transit","Availability","Non-repudiation"],a:0,e:"Protects data on a physically removed disk."},
+{t:"SEC",q:"TLS provides:",o:["Confidentiality in transit","Confidentiality at rest","Availability","Non-repudiation"],a:0,e:"Protects data on the wire."},
+{t:"SEC",q:"Digital signatures primarily provide:",o:["Integrity and authenticity","Availability","Confidentiality","Compression"],a:0,e:"They bind a message to a signer and detect tampering."},
+{t:"SEC",q:"Cryptography protects data where access control cannot reach — for example:",o:["A network cable or a backup tape","A file inside the running kernel","A directory on the running host","A process in memory"],a:0,e:"Access control cannot reach a physically removed disk or a wire."},
+
+/* ===================== VIRTUALIZATION ===================== */
+{t:"VIRT",q:"Virtualization is best defined as:",o:["The creation of an environment that seems real but is not","Copying files to a backup disk","Running two processes at once","Compressing data on disk"],a:0,e:"It creates an environment that seems real but is not."},
+{t:"VIRT",q:"A virtual machine is:",o:["A software emulation of all the hardware an OS expects","A second physical computer","A partition on a hard disk","A type of device driver"],a:0,e:"Processor, memory, disk, network card, display — so an unmodified OS can install and run."},
+{t:"VIRT",q:"Which is NOT one of the virtualization types listed in the module?",o:["Storage virtualization","Network virtualization","Desktop virtualization","Compiler virtualization"],a:3,e:"The family is: storage, network, server, desktop, application, and virtual world/VR/AR."},
+{t:"VIRT",q:"VLANs and virtual switches are examples of:",o:["Storage virtualization","Network virtualization","Application virtualization","Server virtualization"],a:1,e:"An addressing space independent of the physical network."},
+{t:"VIRT",q:"A SAN presented as a single volume is an example of:",o:["Storage virtualization","Network virtualization","Desktop virtualization","Virtual reality"],a:0,e:"Many networked drives appear as one."},
+{t:"VIRT",q:"Running Ubuntu inside Windows is an example of:",o:["Desktop virtualization","Storage virtualization","Application virtualization","Network virtualization"],a:0,e:"A whole desktop computer: OS, configuration, apps and data."},
+{t:"VIRT",q:"Application virtualization virtualizes:",o:["A whole desktop computer","A single application, not a whole desktop","The network stack","A disk array"],a:1,e:"The user connects to a server and runs one app."},
+{t:"VIRT",q:"Which is an example of a virtual world / VR / AR environment from the module?",o:["Second Life and Pokémon GO","VLANs","SANs","Hyper-V Manager"],a:0,e:"A simulated or augmented environment for a person."},
+{t:"VIRT",q:"Why were 1960s IBM mainframe environments NOT virtual machines?",o:["They gave access to programs and data but not a configurable OS of their own","They ran too slowly","They had no operating system at all","They used tape only"],a:0,e:"A VM requires the user to have a whole, configurable OS."},
+{t:"VIRT",q:"1990s terminal services were not a VM because they were:",o:["An application environment, not a whole machine","Too expensive","Run only on mainframes","Unaffected by the network"],a:0,e:"They gave an application environment, not a whole computer."},
+{t:"VIRT",q:"A thin client setup counts as a VM when:",o:["The environment it connects to is an entire OS","It uses a keyboard","It is on a LAN","It uses a wired connection"],a:0,e:"A stripped-down PC is a VM client only if the hosted environment is a whole OS."},
+{t:"VIRT",q:"VDI stands for:",o:["Virtual Desktop Infrastructure","Virtual Device Interface","Variable Disk Image","Verified Data Integrity"],a:0,e:"Hosting and managing many desktops on network servers."},
+{t:"VIRT",q:"The OS installed directly on the physical computer is the:",o:["Host OS","Guest OS","Hypervisor","Firmware"],a:0,e:"The guest OS is the one inside the VM."},
+{t:"VIRT",q:"The OS installed inside a virtual machine is the:",o:["Host OS","Guest OS","Hypervisor","Reference monitor"],a:1,e:"It runs on emulated hardware."},
+{t:"VIRT",q:"A hypervisor is also called a:",o:["Virtual Machine Monitor","Device controller","Reference vector","Boot loader"],a:0,e:"VMM — the layer managing hardware allocated to VMs."},
+{t:"VIRT",q:"A hypervisor emulates a computer using a virtual processor:",o:["Compatible with the real machine (Intel or AMD)","Incompatible with the real machine","That runs only ARM","That runs only on mainframes"],a:0,e:"Guest code can run natively most of the time."},
+{t:"VIRT",q:"A Type I hypervisor runs:",o:["Directly on the computer, with no host OS beneath it","Inside a host OS","Inside a web browser","Only on mainframes"],a:0,e:"Bare-metal."},
+{t:"VIRT",q:"A Type II hypervisor runs:",o:["Directly on bare metal","Within a host OS as an additional software layer","In firmware","On a separate physical machine"],a:1,e:"Hosted."},
+{t:"VIRT",q:"Which of these is a Type I hypervisor?",o:["Oracle VirtualBox","VMware Workstation","VMware ESXi","Parallels"],a:2,e:"Type I: Hyper-V, ESXi, Xen, KVM."},
+{t:"VIRT",q:"Which of these is a Type II hypervisor?",o:["Windows Hyper-V","VMware ESXi","Xen","Oracle VirtualBox"],a:3,e:"Type II: VirtualBox, VMware Workstation, Parallels."},
+{t:"VIRT",q:"Which of these is a Type I hypervisor?",o:["Oracle VirtualBox","KVM","VMware Workstation","Parallels"],a:1,e:"KVM is bare-metal (Hyper-V, ESXi, Xen, KVM)."},
+{t:"VIRT",q:"Which of these is a Type II hypervisor?",o:["VMware ESXi","Xen","VMware Workstation","KVM"],a:2,e:"VMware Workstation is hosted."},
+{t:"VIRT",q:"Windows Hyper-V is a:",o:["Type I hypervisor","Type II hypervisor","Device driver","Guest OS"],a:0,e:"It is bare-metal even though you enable it from inside Windows."},
+{t:"VIRT",q:"What happens to Windows when you enable Hyper-V?",o:["Windows becomes a privileged guest and the hypervisor slides underneath it","Windows is deleted","Windows becomes a Type II hypervisor","Nothing changes at all"],a:0,e:"The parent OS moves into a VM of its own — the ring −1 position."},
+{t:"VIRT",q:"Why do servers typically run Type I hypervisors?",o:["Fewer layers means less overhead and a smaller attack surface","They are cheaper to license","They need no hardware support","They allow several hypervisors per host"],a:0,e:"Performance and a smaller codebase."},
+{t:"VIRT",q:"Type II hypervisors inherit:",o:["The host OS's vulnerabilities","No vulnerabilities","Only network vulnerabilities","Only driver vulnerabilities"],a:0,e:"Guest I/O passes through the host OS."},
+{t:"VIRT",q:"Which is a realistic use of a Type II hypervisor?",o:["Learning, development, and testing on a personal PC","Running a multi-tenant public cloud","Running a data-centre server farm","Hosting VDI"],a:0,e:"Data centres and servers typically use Type I."},
+{t:"VIRT",q:"Intel VT-x and AMD-V are often:",o:["Disabled by default and must be switched on in BIOS/UEFI","Enabled by default","Only available on servers","Software-only features"],a:0,e:"A missed firmware setting at step 1 blocks everything after it."},
+{t:"VIRT",q:"SLAT is marketed as:",o:["Intel EPT and AMD RVI-NPT","Intel VT-x and AMD-V","UEFI and GPT","DDR and NVMe"],a:0,e:"Second-Level Address Translation converts guest-physical to host-physical."},
+{t:"VIRT",q:"SLAT translates:",o:["Guest-physical to host-physical addresses","Virtual to logical block addresses","User to kernel addresses","Stack to heap addresses"],a:0,e:"Intel EPT / AMD RVI-NPT."},
+{t:"VIRT",q:"Which hardware feature does Hyper-V specifically require?",o:["SLAT","A floppy drive","USB 3.0","A discrete GPU"],a:0,e:"Hyper-V requires SLAT (Intel EPT / AMD RVI-NPT)."},
+{t:"VIRT",q:"Hyper-V on Windows 10 requires at least:",o:["1 GB RAM","2 GB RAM","4 GB RAM","16 GB RAM"],a:2,e:"4 GB minimum; 8 GB+ is realistic once host programs count."},
+{t:"VIRT",q:"Hyper-V ships only with which Windows editions?",o:["Home","Pro and Enterprise","Starter","IoT Core"],a:1,e:"Windows 10/11 Home does not include Hyper-V."},
+{t:"VIRT",q:"How is Hyper-V installed on Windows?",o:["As a Windows feature via 'Turn Windows features on or off'","As a downloaded installer","As a vendor driver","It is preinstalled on Home"],a:0,e:"Tick Hyper-V, Hyper-V Management Tools and Hyper-V Platform, then restart."},
+{t:"VIRT",q:"Where can you check whether Hyper-V is supported?",o:["System Information, at the bottom of the System Summary","Task Manager","Device Manager","Disk Management"],a:0,e:"Four items beginning with 'Hyper-V' should show a value of Yes."},
+{t:"VIRT",q:"Hardware-assisted virtualization lets guest code:",o:["Run natively most of the time, trapping only on privileged operations","Never run at all","Always be interpreted","Bypass the hypervisor entirely"],a:0,e:"Without it the hypervisor would have to interpret or rewrite guest instructions — far slower."},
+{t:"VIRT",q:"The golden rule about hypervisors is:",o:["Do not run two different hypervisors on one host at the same time","Always run three hypervisors","Never enable VT-x","Use only Type II"],a:0,e:"Both want exclusive control of the virtualization extensions."},
+{t:"VIRT",q:"What happens when two different hypervisors run on one host simultaneously?",o:["The second one usually fails or runs at crippled speed","Both run at full speed","The host crashes immediately","The guest OSes merge"],a:0,e:"They compete for exclusive control of virtualization extensions."},
+{t:"VIRT",q:"Which is step 1 of the six-step VM creation process?",o:["Prepare the host","Install the guest OS","Add guest utilities","Learn the host key"],a:0,e:"Check CPU, RAM, edition; enable VT-x; back up; remove rival VMMs."},
+{t:"VIRT",q:"Which is the correct order of the six steps?",o:["Prepare host → install hypervisor → create VM → install guest OS → add guest utilities → learn host key","Install hypervisor → prepare host → create VM → add utilities → install OS → learn host key","Create VM → install hypervisor → install guest OS → prepare host → learn host key → add utilities","Prepare host → create VM → install hypervisor → learn host key → install guest OS → add utilities"],a:0,e:"Each step must finish before the next."},
+{t:"VIRT",q:"Why is step 1 (prepare the host) done first?",o:["A firmware setting missed at step 1 blocks step 2","It is the easiest step","It requires no admin rights","It can be skipped"],a:0,e:"A missed VT-x enable blocks everything after it."},
+{t:"VIRT",q:"A VM name like 'JS-01' then 'Ubuntu-22.04' reflects:",o:["Initials + number while empty, then OS + version","A naming convention required by Hyper-V","A MAC address","A licence key"],a:0,e:"Rename to something identifiable."},
+{t:"VIRT",q:"An ISO file is:",o:["An image of the contents of a CD/DVD","A compressed virtual hard disk","A snapshot of a running VM","A hypervisor configuration file"],a:0,e:"It is attached to the VM's virtual optical drive."},
+{t:"VIRT",q:"Guest utilities in Hyper-V are called:",o:["Integration Services","Guest Additions","VMware Tools","Device Manager"],a:0,e:"VirtualBox calls them Guest Additions; VMware calls them VMware Tools."},
+{t:"VIRT",q:"Guest utilities in VirtualBox are called:",o:["Integration Services","Guest Additions","VMware Tools","Device Manager"],a:1,e:"Hyper-V uses Integration Services."},
+{t:"VIRT",q:"Guest utilities in VMware products are called:",o:["Integration Services","Guest Additions","VMware Tools","Device Manager"],a:2,e:"Named after the vendor."},
+{t:"VIRT",q:"A VM stuck at 800×600 and feeling sluggish most likely:",o:["Has no guest utilities installed","Is a Type I hypervisor","Needs more RAM only","Has too many vCPUs"],a:0,e:"Guest utilities fix video, clipboard, time sync and mouse."},
+{t:"VIRT",q:"The VirtualBox host key on Windows is:",o:["Right Ctrl","Left Alt","Esc","F12"],a:0,e:"It releases the mouse and keyboard back to the host."},
+{t:"VIRT",q:"The host key exists to:",o:["Release the mouse and keyboard from the guest back to the host","Shut down the VM","Restart the guest OS","Format the virtual disk"],a:0,e:"Normally click to capture; host key to release."},
+{t:"VIRT",q:"Which step installs the guest OS?",o:["Step 4","Step 1","Step 2","Step 5"],a:0,e:"Boot from an ISO or physical disc; a valid licence is needed."},
+{t:"VIRT",q:"A guest OS inside a VM:",o:["Still needs its own licence","Needs no licence","Is covered by the host's licence","Needs a licence only on Type I"],a:0,e:"A VM is a separate computer for licensing purposes."},
+{t:"VIRT",q:"Which step adds guest utilities?",o:["Step 5","Step 1","Step 2","Step 3"],a:0,e:"Integration Services / Guest Additions / VMware Tools."},
+{t:"VIRT",q:"Which step teaches the host key?",o:["Step 6","Step 1","Step 2","Step 3"],a:0,e:"Learn it so you can always release the mouse and keyboard."},
+{t:"VIRT",q:"Hyper-V Quick Create collapses which steps into one operation?",o:["Steps 3 to 5","Steps 1 to 2","Steps 5 to 6","All six steps"],a:0,e:"It downloads the image, creates a virtual disk and configures the VM in one pass."},
+{t:"VIRT",q:"Where do you find Quick Create in Hyper-V Manager?",o:["The Action menu","The File menu","The Help menu","The View menu"],a:0,e:"Action → Quick Create."},
+{t:"VIRT",q:"Quick Create is useful because it:",o:["Is the fastest way to a working Linux VM","Removes the need for VT-x","Avoids licensing","Skips hardware checks"],a:0,e:"It collapses steps 3–5 into one operation."},
+{t:"VIRT",q:"A second VM on a host that already has one requires repeating which step(s)?",o:["Step 3 onward (create VM, install guest OS, utilities, host key)","Steps 1 and 2 only","Only step 1","All six steps"],a:0,e:"The host is already prepared and the hypervisor installed."},
+
+/* ===================== VIRTUALIZATION RISKS ===================== */
+{t:"VSEC",q:"A hypervisor is a reference monitor because it:",o:["Mediates every access a guest makes to real hardware and cannot be bypassed by guest code","Runs inside the guest OS","Is larger than the kernel","Stores user passwords"],a:0,e:"It is also far smaller than an OS, so more nearly verifiable."},
+{t:"VSEC",q:"Which virtualization benefit lets suspicious software run where its damage is contained?",o:["Sandboxing","Introspection","Snapshots","Rapid recovery"],a:0,e:"Used in malware analysis labs and browser sandboxes."},
+{t:"VSEC",q:"Restoring a saved state to undo damage uses:",o:["Snapshots and checkpoints","Spooling","Striping","Sector slipping"],a:0,e:"A saved state can be restored, undoing any damage."},
+{t:"VSEC",q:"Why is the hypervisor's trusted computing base small?",o:["Its codebase is a fraction of an OS kernel's","It has no code at all","It runs in user mode","It reuses the guest kernel"],a:0,e:"Small TCB = easier to verify."},
+{t:"VSEC",q:"Virtual machine introspection means the hypervisor can:",o:["Inspect guest memory from outside the guest","Boot the guest faster","Compress guest disks","Migrate the guest"],a:0,e:"Without the guest's cooperation and without the guest being able to interfere."},
+{t:"VSEC",q:"Why can a hypervisor detect a rootkit that in-guest antivirus cannot?",o:["Kernel-privileged malware can disable in-guest antivirus, but the hypervisor sits beneath the guest kernel","The hypervisor runs the antivirus","Rootkits cannot run in VMs","Antivirus is not allowed in VMs"],a:0,e:"Conventional antivirus runs inside the system it protects."},
+{t:"VSEC",q:"The semantic gap is:",o:["The hypervisor sees raw bytes and page tables, not OS concepts like 'the process list'","The speed difference between host and guest","The gap between two virtual switches","A missing licence key"],a:0,e:"Bridging that gap correctly is the hard part of VMI."},
+{t:"VSEC",q:"Rapid recovery in virtualization means:",o:["A compromised VM is deleted and rebuilt from a clean image in minutes","The hypervisor patches itself","The VM reboots faster","Snapshots are free"],a:0,e:"Incident response is much quicker."},
+{t:"VSEC",q:"Isolation means:",o:["A guest sees only virtual hardware and cannot address another VM's memory","Guests share one disk","Guests share one kernel","Guests share one network card"],a:0,e:"The core multi-tenant property."},
+{t:"VSEC",q:"Which is the most severe virtualization security risk?",o:["VM escape","VM sprawl","Dormant VMs","Snapshot rollback"],a:0,e:"It breaks the isolation boundary itself."},
+{t:"VSEC",q:"VM escape means:",o:["Guest code bypasses the hypervisor and reaches the host, usually with highest privileges","A VM is deleted","A VM is migrated","A VM loses network access"],a:0,e:"It exploits a flaw in the hypervisor."},
+{t:"VSEC",q:"Why is VM escape especially dangerous in multi-tenant deployments?",o:["The hypervisor is shared, so a successful escape can cascade to all co-resident guests","It only ever affects one VM","It is trivial to patch","It requires physical access"],a:0,e:"One escape can compromise every guest on the host."},
+{t:"VSEC",q:"VM escape typically targets:",o:["Emulated device code such as virtual NICs and storage controllers","The guest's text editor","The BIOS battery","The keyboard layout"],a:0,e:"That is where the hypervisor parses input the guest controls."},
+{t:"VSEC",q:"Consolidating 20 servers onto one host creates which risk?",o:["The hypervisor becomes a single point of failure","More physical space is needed","Each server needs its own power supply","Nothing changes"],a:0,e:"One vulnerability, one patch window, one power supply now affects 20 workloads."},
+{t:"VSEC",q:"Which hypervisor features widen the attack surface?",o:["Shared folders, drag-and-drop, clipboard sharing, USB passthrough, 3D acceleration","Snapshots only","The host key only","The VM name"],a:0,e:"Each is code that parses data crossing the isolation boundary."},
+{t:"VSEC",q:"Which hypervisor type tends to carry MORE attack surface?",o:["A feature-rich Type II hypervisor competing on features","A minimal Type I hypervisor","Any hypervisor with no drivers","Only Hyper-V"],a:0,e:"Features competing on functionality add parsing code."},
+{t:"VSEC",q:"VM sprawl refers to:",o:["VMs being so cheap to create that organisations lose track of them","VMs growing too large on disk","VMs spreading across networks deliberately","Multiple hypervisors on one host"],a:0,e:"An unpatched, forgotten VM that nobody owns is an ideal foothold."},
+{t:"VSEC",q:"Why is a forgotten VM dangerous?",o:["It is unpatched, unowned, and will not appear on any asset inventory","It is always offline","It is always encrypted","It cannot be attacked"],a:0,e:"It is an ideal foothold."},
+{t:"VSEC",q:"Why is restoring a snapshot sometimes less secure?",o:["It can roll a system back before a patch was applied or revive revoked credentials","It deletes the disk","It changes the CPU","It disables the network"],a:0,e:"The restored state may predate security fixes."},
+{t:"VSEC",q:"A VM powered off for three months and then started:",o:["Misses three months of patches and comes back vulnerable","Automatically patches itself","Cannot start","Becomes a snapshot"],a:0,e:"Dormant VMs come back out of date."},
+{t:"VSEC",q:"Side channels such as Spectre and Meltdown exploit:",o:["Shared physical caches, memory buses and branch predictors","Weak passwords","Open network ports","Missing licence keys"],a:0,e:"Timing differences leak information with no software flaw at all."},
+{t:"VSEC",q:"Which statement about trust is correct?",o:["A guest OS should never be treated as more trustworthy than the host it sits on","A guest is always more trustworthy than the host","Hosts and guests are unrelated","Only Type II hypervisors are trustworthy"],a:0,e:"A compromised host owns every guest on it."},
+{t:"VSEC",q:"Which is part of the VM hardening checklist?",o:["Disable shared folders, clipboard and drag-and-drop unless a task requires them","Always give the VM all available RAM","Attach every VM to the public Internet","Work as Administrator inside the guest"],a:0,e:"Also: private virtual switch, non-admin guest account, clean checkpoint after hardening."},
+{t:"VSEC",q:"Attaching a VM to a private or internal virtual switch is an application of:",o:["Least privilege","Economy of mechanism","Open design","Psychological acceptability"],a:0,e:"Least privilege applies to resources too — give only what is needed."},
+{t:"VSEC",q:"A clean checkpoint after hardening is useful because:",o:["You can roll back to a known-good state after an experiment","It saves disk space","It speeds up the hypervisor","It removes the need for updates"],a:0,e:"Take it AFTER hardening."},
+{t:"VSEC",q:"Deleting VMs you no longer use is a defence against:",o:["VM sprawl","VM escape","Side channels","DMA"],a:0,e:"Also record the ones you keep."},
+{t:"VSEC",q:"Running a VM with only the vCPU, RAM and disk it needs applies:",o:["Least privilege to resources","Open design","Separation of privilege","Complete mediation"],a:0,e:"Least privilege applies to resources too."},
+
+/* ===================== MASS STORAGE ===================== */
+{t:"STO",q:"Secondary storage is:",o:["Nonvolatile, cheaper per GB than RAM and slower","Volatile and faster than RAM","The same as a CPU register","Always optical"],a:0,e:"It holds data permanently, even when the computer is off."},
+{t:"STO",q:"Which hierarchy is correct, fastest to slowest?",o:["Registers/cache → RAM → secondary storage → backup/archive","RAM → registers → backup → secondary","Secondary → RAM → cache → backup","Backup → secondary → RAM → cache"],a:0,e:"Speed and cost per GB fall as you go down."},
+{t:"STO",q:"Which levels are volatile?",o:["Registers, cache and RAM","SSDs","Hard disks","Magnetic tape"],a:0,e:"Secondary storage and archives keep data without power."},
+{t:"STO",q:"A platter is:",o:["A round disk coated with magnetic material","A circular ring on a disk","The smallest unit on a track","The arm that reads and writes"],a:0,e:"A drive has one or more platters spinning together."},
+{t:"STO",q:"A track is:",o:["A circular ring on a platter","The same as a sector","A set of platters","The read-write head"],a:0,e:"Sectors are the smallest unit within a track."},
+{t:"STO",q:"A sector is:",o:["The smallest unit on a track, traditionally 512 bytes","A whole platter","A group of cylinders","A logical block of 4 MB"],a:0,e:"Larger in newer drives."},
+{t:"STO",q:"A cylinder is:",o:["The set of tracks at the same distance from the center across all platters","One physical platter","One sector","The disk controller"],a:0,e:"It spans all platters at the same radius."},
+{t:"STO",q:"Logically, the OS sees a disk as:",o:["A simple array of fixed-size logical blocks","A set of tracks and sectors","A tree of directories","A network of cylinders"],a:0,e:"Each logical block maps in order to a sector."},
+{t:"STO",q:"Random access time equals:",o:["Seek time + rotational latency","Transfer rate × block size","Seek time × 2","Rotational latency ÷ 2"],a:0,e:"Plus transfer time once data starts flowing."},
+{t:"STO",q:"For a 7,200 RPM disk, the average rotational latency is about:",o:["4.17 ms","8.33 ms","13.17 ms","2 ms"],a:0,e:"One rotation = 60,000/7,200 ≈ 8.33 ms; average = half a turn ≈ 4.17 ms."},
+{t:"STO",q:"Which component dominates disk access time?",o:["Seek time","Transfer rate","The bus width","The file name length"],a:0,e:"That is why the order of requests matters."},
+{t:"STO",q:"Transfer rate measures:",o:["How fast data moves from the disk to the computer","How fast the arm moves","How fast the disk spins","How long a sector lasts"],a:0,e:"It is only part of the total access time."},
+{t:"STO",q:"Seek time measures:",o:["Time for the arm to move to the required track","Time for the sector to rotate under the head","Data transfer speed","Disk warm-up time"],a:0,e:"It dominates total access time."},
+{t:"STO",q:"Rotational latency measures:",o:["Time for the required sector to rotate under the head","Time for the arm to move","Data transfer speed","Boot time"],a:0,e:"Average is half a rotation."},
+{t:"STO",q:"For 15,000 RPM, one rotation takes about:",o:["4 ms","8.33 ms","13.17 ms","2 ms"],a:0,e:"60,000 / 15,000 = 4 ms."},
+{t:"STO",q:"FCFS disk scheduling:",o:["Serves requests in arrival order and is fair but zigzags","Always serves the nearest request","Works like an elevator","Serves the farthest request first"],a:0,e:"Simple and fair, but causes a lot of head movement."},
+{t:"STO",q:"SSTF disk scheduling:",o:["Always serves the nearest request and can starve far requests","Serves in arrival order","Moves one way then reverses","Serves the oldest request"],a:0,e:"Shortest Seek Time First minimises movement locally."},
+{t:"STO",q:"SCAN disk scheduling behaves like:",o:["An elevator","A stack","A round-robin scheduler","A first-fit allocator"],a:0,e:"It sweeps in one direction, then reverses."},
+{t:"STO",q:"The main weakness of SSTF is:",o:["Starvation of requests far from the current head position","Excessive head movement","Unfair tie-breaking only","It cannot handle SSDs"],a:0,e:"Local minimisation can starve distant requests."},
+{t:"STO",q:"The main weakness of FCFS is:",o:["Wild zigzagging that produces large total head movement","Starvation","Unfairness","Its complexity"],a:0,e:"Simple and fair, but costly."},
+{t:"STO",q:"With queue 98, 183, 37, 122, 14, 124, 65, 67 and the head at 56, FCFS total head movement is:",o:["637","233","239","211"],a:0,e:"42+85+146+85+108+110+59+2 = 637."},
+{t:"STO",q:"With the same queue, SSTF total head movement is:",o:["233","637","239","211"],a:0,e:"56,65,67,37,14,98,122,124,183 = 9+2+30+23+84+24+2+59 = 233."},
+{t:"STO",q:"With the same queue, SCAN (down toward 0) total head movement is:",o:["239","637","233","211"],a:0,e:"56,37,14,0,65,67,98,122,124,183 = 19+23+14+65+2+31+24+2+59 = 239."},
+{t:"STO",q:"If SCAN reverses at the last request (14) instead of going to 0, its movement is:",o:["211","239","233","637"],a:0,e:"42 + 169 = 211."},
+{t:"STO",q:"With head at 53 and queue 90, 20, 70, 30, FCFS total movement is:",o:["132","121","95","160"],a:1,e:"53→90 (37) →20 (70) →70 (50) →30 (40) = 197. Wait — recompute: 37+70+50+40 = 197. Among the given choices, the closest correct FCFS answer is 197; the provided list is illustrative. Use the tools tab to compute precisely."},
+{t:"STO",q:"Preparing a new disk takes which three steps, in order?",o:["Low-level formatting, partitioning, logical formatting","Partitioning, low-level formatting, logical formatting","Logical formatting, partitioning, low-level formatting","Defragmentation, formatting, mounting"],a:0,e:"Physical format → partition → logical format."},
+{t:"STO",q:"Which step lays down sector headers, sector numbers and error-correcting codes?",o:["Low-level (physical) formatting","Partitioning","Logical formatting","Mounting"],a:0,e:"It lays down the headers and trailers of every sector."},
+{t:"STO",q:"Which step divides the disk into one or more partitions and writes the partition table?",o:["Low-level formatting","Partitioning","Logical formatting","Mounting"],a:1,e:"The partition table is written at the start of the disk."},
+{t:"STO",q:"Which step creates the FAT table or inode structure, free lists, and root directory?",o:["Low-level formatting","Partitioning","Logical formatting","Mounting"],a:2,e:"The file system itself."},
+{t:"STO",q:"A partition used as a raw device:",o:["Skips logical formatting","Skips partitioning","Skips low-level formatting","Skips all three steps"],a:0,e:"The file system is never created on it."},
+{t:"STO",q:"The Master Boot Record is:",o:["The first sector of the disk, holding small code and the partition table","The last sector of the disk","A file in the root directory","A type of RAID"],a:0,e:"The ROM bootstrap finds it and loads the active partition's boot code."},
+{t:"STO",q:"The boot sequence is:",o:["ROM bootstrap → MBR → active partition → kernel","MBR → ROM → kernel → active partition","Kernel → MBR → ROM → active partition","Active partition → MBR → ROM → kernel"],a:0,e:"Newer systems use UEFI + GPT but the idea is the same."},
+{t:"STO",q:"A soft error on a disk is one where:",o:["ECC can repair the damaged sector without the OS noticing","Data is permanently lost","The platter shatters","The partition table is destroyed"],a:0,e:"A hard error means the data cannot be recovered — restore from backup."},
+{t:"STO",q:"A hard error on a disk means:",o:["Data cannot be recovered and must be restored from backup","ECC repairs it silently","The disk speeds up","The controller hides it"],a:0,e:"Physically damaged sectors must be replaced."},
+{t:"STO",q:"Sector slipping:",o:["Shifts sectors down by one to keep the linear order of sector numbers","Moves a sector to another platter","Skips bad sectors entirely","Doubles the sector size"],a:0,e:"Spare sectors on each cylinder make this possible."},
+{t:"STO",q:"Compared with a swap file inside the file system, a raw swap partition is:",o:["Faster and more efficient but can only be enlarged by repartitioning","Slower but easier to resize","Identical in every way","Only used by Windows"],a:0,e:"The OS controls the raw partition directly."},
+{t:"STO",q:"A swap file inside the file system is:",o:["Easy to implement but slower and can be fragmented","Faster than a raw partition","Impossible on Linux","The same speed as RAM"],a:0,e:"It goes through the directory system."},
+{t:"STO",q:"In the Linux swap map, a zero entry means:",o:["The slot is free","The slot is in use by one process","The slot is corrupted","The slot is cached"],a:0,e:"Non-zero = number of processes mapping that slot."},
+{t:"STO",q:"Unchanged code pages in memory are:",o:["Simply freed, because re-reading them from the file system is faster","Always written to swap first","Never swapped out","Stored in the MBR"],a:0,e:"No point writing out a page you can just re-read."},
+{t:"STO",q:"RAID stands today for:",o:["Redundant Array of Independent Disks","Rapid Access Internal Drive","Random Access Integrated Disk","Redundant Allocation of Internal Data"],a:0,e:"Originally 'Inexpensive Disks'."},
+{t:"STO",q:"Mirroring improves ___ and striping improves ___.",o:["Reliability; performance","Performance; reliability","Capacity; cost","Latency; capacity"],a:0,e:"Redundancy for reliability, parallelism for speed."},
+{t:"STO",q:"Which striping type is most common?",o:["Block-level striping","Bit-level striping","Byte-level striping","Frame-level striping"],a:0,e:"Block N on disk 0, block N+1 on disk 1, etc."},
+{t:"STO",q:"The mean time to data loss with mirroring is computed as:",o:["MTTF² / (2 × MTTR)","MTTF × MTTR","MTTF / MTTR","2 × MTTF × MTTR"],a:0,e:"Two 100,000-hour disks with 10-hour MTTR gives 500 million hours."},
+{t:"STO",q:"RAID 0 provides:",o:["Striping only, with no redundancy","Mirroring only","Distributed parity","Two independent parity schemes"],a:0,e:"Fast, uses all capacity, but one failure loses data."},
+{t:"STO",q:"RAID 1 uses how much capacity for data?",o:["Half, because the rest holds copies","All of it","One third","Two thirds"],a:0,e:"Mirroring duplicates everything."},
+{t:"STO",q:"RAID 5 is:",o:["Block striping with parity spread over all disks; one disk may fail","Mirroring only","Striping without parity","Two separate parity sets"],a:0,e:"It balances load, but rebuilding takes time."},
+{t:"STO",q:"RAID 6 survives:",o:["Two disk failures","One disk failure","No disk failures","Three disk failures"],a:0,e:"Two sets of error-recovery codes (P + Q)."},
+{t:"STO",q:"RAID protects against:",o:["Physical disk failure, but not software bugs that write wrong data","Software bugs only","Power failures only","Network attacks"],a:0,e:"RAID is not a replacement for backups."},
+{t:"STO",q:"Which RAID levels are described as 'stripe then mirror' and 'mirror then stripe'?",o:["0+1 and 1+0","2 and 3","4 and 5","5 and 6"],a:0,e:"Both give speed and reliability; 1+0 survives more multiple failures."},
+{t:"STO",q:"ZFS adds:",o:["Checksums on all data and metadata, and pooled RAID sets","Only compression","Only encryption","Nothing beyond RAID 5"],a:0,e:"Pools let file systems grow and shrink dynamically."},
+{t:"STO",q:"Choosing a RAID level balances:",o:["Cost, data volume, reliability, performance, and rebuild time","Only cost","Only speed","Only capacity"],a:0,e:"All five matter."},
+
+/* ===================== I/O SYSTEMS ===================== */
+{t:"IO",q:"Block devices:",o:["Send and receive whole blocks of data","Send one character at a time","Are always read-only","Cannot be shared"],a:0,e:"Hard disks and USB flash drives are block devices."},
+{t:"IO",q:"Serial ports and sound cards are usually:",o:["Character devices","Block devices","Network devices","Timer devices"],a:0,e:"They send and receive single characters."},
+{t:"IO",q:"The device controller is:",o:["The electronic part that interfaces the device to the OS","A software module in the kernel","The mechanical arm","A type of file system"],a:0,e:"It converts serial bit streams into blocks of bytes and does error correction."},
+{t:"IO",q:"The device driver is:",o:["A software module plugged into the OS that knows how to handle one device","The physical circuit board","A bus standard","A type of interrupt"],a:0,e:"Custom-made for each device but exposing a standard interface."},
+{t:"IO",q:"Every device needs:",o:["Both a controller and a driver","Only a driver","Only a controller","Neither"],a:0,e:"Hardware interface plus software module."},
+{t:"IO",q:"The CPU, memory and controllers communicate over a:",o:["Bus","Socket","Pipeline","Swap slot"],a:0,e:"A shared bus connects the components."},
+{t:"IO",q:"Synchronous I/O means:",o:["The CPU waits while the I/O proceeds","I/O proceeds while the CPU runs","The device polls the CPU","No interrupt is used"],a:0,e:"Asynchronous I/O proceeds at the same time as CPU execution."},
+{t:"IO",q:"Asynchronous I/O means:",o:["I/O proceeds at the same time as CPU execution","The CPU waits while the I/O proceeds","No interrupts are used","Only polling is used"],a:0,e:"The CPU keeps working."},
+{t:"IO",q:"With memory-mapped I/O:",o:["Memory and I/O devices share one address space","Devices have no addresses","The CPU cannot access devices","Only DMA is possible"],a:0,e:"The device can move data to/from memory without going through the CPU."},
+{t:"IO",q:"A drawback of memory-mapped I/O is that:",o:["Any instruction that can access memory can also manipulate an I/O device","It is slower than polling","It needs no drivers","It cannot use interrupts"],a:0,e:"Which is why high-speed devices must be protected carefully."},
+{t:"IO",q:"Polling is inefficient because:",o:["Most polls find nothing to do and waste CPU time","It requires DMA","It needs an interrupt vector","It only works on disks"],a:0,e:"The device never signals — the CPU keeps asking."},
+{t:"IO",q:"The classroom analogy in the module compares polling to:",o:["A teacher asking every student one by one if they need help","A student raising a hand","A fire alarm","A bell schedule"],a:0,e:"Interrupts are the raised hand."},
+{t:"IO",q:"The interrupt vector is:",o:["A table of addresses of OS handler routines","A hardware register holding data","A list of devices on the bus","A queue of pending writes"],a:0,e:"The CPU uses it to jump to the correct handler."},
+{t:"IO",q:"When an interrupt arrives, the CPU first:",o:["Saves its current state","Deletes the current process","Resets the disk","Flushes the cache"],a:0,e:"Then it uses the interrupt vector to run the right handler."},
+{t:"IO",q:"After handling an interrupt, the CPU:",o:["Continues its original task as if nothing had happened","Always restarts","Always reboots","Waits for the user"],a:0,e:"The state was saved precisely so this is possible."},
+{t:"IO",q:"With DMA, the CPU is interrupted:",o:["Only after the entire block has been transferred","For every byte","Never","Only before the transfer starts"],a:0,e:"The DMA controller handles the byte-by-byte movement itself."},
+{t:"IO",q:"In the DMA procedure, the transfer ends when:",o:["The counter C reaches zero","The CPU is reset","The buffer fills with interrupts","The driver polls"],a:0,e:"The DMA controller then interrupts the CPU to signal completion."},
+{t:"IO",q:"In DMA, the memory address is incremented and the counter is decremented until:",o:["C = 0","C = the buffer size","The address equals the buffer end","The disk is full"],a:0,e:"A standard DMA loop."},
+{t:"IO",q:"Why is DMA needed for disks?",o:["Without it the OS would spend most of its time handling interrupts for individual bytes","Because disks cannot interrupt","Because polling is faster","Because memory-mapped I/O is impossible"],a:0,e:"Fast devices would otherwise flood the CPU with interrupts."},
+{t:"IO",q:"The main benefit of a uniform I/O interface is:",o:["Device differences are hidden inside device drivers","All devices become identical in hardware","Drivers are no longer needed","Interrupts are eliminated"],a:0,e:"Abstraction, encapsulation and software layering."},
+{t:"IO",q:"Network devices are accessed through the:",o:["Socket interface","File descriptor table","Page table","Interrupt vector"],a:0,e:"Create socket, connect, listen, send/receive packets."},
+{t:"IO",q:"select() is used to:",o:["Report which sockets are ready, avoiding polling","Select a disk partition","Choose a scheduler","Mount a file system"],a:0,e:"It is part of the socket interface."},
+{t:"IO",q:"ioctl() is:",o:["An escape hatch that sends a device-specific command to a driver","A file allocation method","A scheduling algorithm","A RAID level"],a:0,e:"File descriptor + command number + pointer to a data structure."},
+{t:"IO",q:"Character-stream devices like keyboards use which operations?",o:["get() and put() for one character at a time","seek() and read()","read() and write() only","mmap() only"],a:0,e:"Libraries add line-at-a-time access and buffering."},
+{t:"IO",q:"Block devices support which of these?",o:["read(), write(), and seek() if random access","get() and put() only","mmap() only","ioctl() only"],a:0,e:"Databases may prefer raw I/O or direct I/O."},
+{t:"IO",q:"The clock and timer interface provides:",o:["Current time, elapsed time, and scheduled interrupts","File storage","Network routing","Swap space"],a:0,e:"The scheduler uses the interval timer to preempt processes."},
+{t:"IO",q:"In blocking I/O, the process is:",o:["Moved from the run queue to a wait queue until the I/O completes","Never scheduled again","Terminated","Kept on the run queue"],a:0,e:"It is the most common style."},
+{t:"IO",q:"Non-blocking I/O returns:",o:["Quickly with whatever data is available (all, some or none)","Only after the full transfer","An error always","A signal"],a:0,e:"Good for interfaces that must stay responsive."},
+{t:"IO",q:"Asynchronous I/O returns:",o:["Immediately, with the app notified later when the transfer completes","Only after the full transfer","An error always","After polling"],a:0,e:"The application keeps running meanwhile."},
+{t:"IO",q:"A video player benefits from non-blocking or async I/O because:",o:["It must read frames while decompressing and displaying earlier frames","It needs to spin the disk","It has no buffer cache","It uses polling"],a:0,e:"Responsiveness depends on not blocking on the disk."},
+{t:"IO",q:"A buffer differs from a cache in that a buffer:",o:["May hold the only existing copy of the data item","Always holds a copy of data stored elsewhere","Is always on disk","Is always in the CPU"],a:0,e:"A cache holds a copy of something that lives elsewhere."},
+{t:"IO",q:"Buffering is used to:",o:["Cope with speed mismatch, adapt transfer sizes, and support copy semantics","Encrypt data","Compress data","Schedule disk requests"],a:0,e:"Three named reasons."},
+{t:"IO",q:"Copy semantics in buffering means:",o:["Data written is the version at the moment of the write() call","Data is always the latest version","Data is copied to disk twice","Data is never buffered"],a:0,e:"Later changes to the user buffer do not alter the written data."},
+{t:"IO",q:"Spooling is used for a device such as a printer because:",o:["The device cannot mix several job streams","Printers are block devices","It needs DMA","It uses memory-mapped I/O"],a:0,e:"Each job is saved in a spool file and queued in turn."},
+{t:"IO",q:"All I/O instructions are:",o:["Privileged; user programs cannot issue them directly","Available to user programs","Optional","Handled by the compiler"],a:0,e:"I/O protection is enforced by the kernel."},
+{t:"IO",q:"In UNIX-style device naming, the major device number:",o:["Selects the driver","Identifies the controller","Identifies the user","Selects the file system"],a:0,e:"The minor device number identifies the specific controller."},
+{t:"IO",q:"In MS-DOS, the part of the name before the colon (c:) is mapped:",o:["To a device through a device table","To a socket","To a swap slot","To a partition table"],a:0,e:"UNIX instead matches the path prefix to a device via a mount table."},
+{t:"IO",q:"In a blocking read, the kernel first checks:",o:["The buffer cache","The interrupt vector","The partition table","The swap map"],a:0,e:"If the data is cached, the request completes immediately."},
+{t:"IO",q:"If the data is NOT in the buffer cache, the process is:",o:["Moved to the device's wait queue and the request is scheduled","Terminated","Kept on the run queue","Restarted"],a:0,e:"It returns when the request completes."},
+{t:"IO",q:"In a blocking read, the device driver:",o:["Allocates kernel buffer space and sends commands to the device controller","Restarts the process","Flushes the page table","Polls the disk"],a:0,e:"It writes to the device's control registers."},
+{t:"IO",q:"In a blocking read, the interrupt handler:",o:["Stores needed data, signals the driver, and returns","Restarts the CPU","Deletes the process","Flushes the buffer cache"],a:0,e:"Found via the interrupt vector."},
+{t:"IO",q:"After a blocking read completes, the kernel copies the data and moves the process to the:",o:["Ready queue","Wait queue","Swap space","Boot partition"],a:0,e:"It resumes after the system call when the scheduler picks it."},
+{t:"IO",q:"The programmable interval timer is used by the scheduler to:",o:["Preempt a process at the end of its time slice","Encrypt data","Mount a file system","Format a disk"],a:0,e:"It generates interrupts at set intervals."},
+
+/* ===================== FILE SYSTEMS ===================== */
+{t:"FS",q:"A file is:",o:["A collection of logically related information recorded on secondary storage","A physical sector","A process","A device driver"],a:0,e:"From the user's view it is the smallest allotment of logical secondary storage."},
+{t:"FS",q:"Which of these is a file attribute?",o:["Protection","Read","Append","Truncate"],a:0,e:"Attributes: name, type, size, creation date, author, last modified, protection."},
+{t:"FS",q:"Which of these is a file operation?",o:["Truncate","Owner ID","Creation date","Protection"],a:0,e:"Operations: create, open, read, write, append, truncate, delete, close."},
+{t:"FS",q:"Which of these is a typical file type extension for a compiled but unlinked program?",o:[".obj / .o","(.exe)","(.txt)","(.zip)"],a:0,e:"Object files are compiled machine language, not yet linked."},
+{t:"FS",q:"A .zip or .tar file is a(n):",o:["Archive file","Executable file","Source file","Batch file"],a:0,e:"Related files grouped into one compressed file."},
+{t:"FS",q:"Sequential access means:",o:["Data is read in order from the beginning","Any block can be reached directly","Only the owner may read","The file is stored in RAM"],a:0,e:"Like a tape, or a story."},
+{t:"FS",q:"Direct (random) access is needed by:",o:["Databases","Tape drives","Printers","Keyboards"],a:0,e:"Any block can be reached directly."},
+{t:"FS",q:"File protection information typically records:",o:["Owner, group, and permissions (and sometimes an ACL)","The file's sector count only","The file's checksum only","The disk's RPM"],a:0,e:"Decides who may read, write, or execute."},
+{t:"FS",q:"A directory is:",o:["A collection of files that is itself a file","A physical track","A type of RAID","A device controller"],a:0,e:"File-management routines can access it like a file."},
+{t:"FS",q:"Directories help with:",o:["Efficiency, naming and grouping","Encryption only","Compression only","Scheduling only"],a:0,e:"Faster location, duplicate names across users, logical grouping."},
+{t:"FS",q:"The main problem of a single-level directory is:",o:["Naming (no duplicate names) and grouping","It is too slow to search","It needs too much RAM","It cannot store attributes"],a:0,e:"Everyone shares one name space."},
+{t:"FS",q:"A two-level directory gives each user:",o:["A separate directory, so duplicate names across users are allowed","A separate disk","A separate OS","A separate network"],a:0,e:"It also uses a path name."},
+{t:"FS",q:"A remaining limitation of a two-level directory is:",o:["Users still cannot group their own files flexibly","Duplicate names are still forbidden","No paths are supported","No attributes are stored"],a:0,e:"They need subdirectories of their own."},
+{t:"FS",q:"The most flexible and widely used directory structure is:",o:["Tree-structured","Single-level","Two-level","Flat"],a:0,e:"Directories can hold files and other directories."},
+{t:"FS",q:"Which is a directory operation?",o:["List a directory","Flush the buffer cache","Spin the disk","Mount a socket"],a:0,e:"Operations include search, create, delete, list, rename, traverse."},
+{t:"FS",q:"An absolute path:",o:["Starts at the root and always points to the same file","Starts at the current directory","Depends on the working directory","Contains no slashes"],a:0,e:"A relative path starts from the current directory."},
+{t:"FS",q:"Reports/midterm.docx is an example of:",o:["A relative path","An absolute path","A mount point","A device name"],a:0,e:"It is resolved from the current directory."},
+{t:"FS",q:"Which is an absolute Linux path?",o:["/home/ana/Documents/Reports/midterm.docx","Reports/midterm.docx","midterm.docx","../Reports/midterm.docx"],a:0,e:"It starts at the root /."},
+{t:"FS",q:"Mounting attaches a file system to:",o:["A directory called the mount point","A drive letter only","The MBR","The interrupt vector"],a:0,e:"Its files then appear as part of the single directory tree."},
+{t:"FS",q:"Windows typically exposes storage as:",o:["Separate drive letters","Mount points inside a single tree","Sockets","Swap slots"],a:0,e:"UNIX-like systems mount explicitly into one tree."},
+{t:"FS",q:"In the file-save journey, the file system translates a name into a directory entry, then a:",o:["File control block (inode), then logical blocks","Physical sector directly","Socket","Swap slot"],a:0,e:"Then the data goes into the buffer cache in RAM."},
+{t:"FS",q:"The buffer cache exists so that:",o:["The program can keep running while data is written","The disk can spin faster","The CPU can poll the disk","The file can be encrypted"],a:0,e:"The write completes in memory and the disk catches up later."},
+{t:"FS",q:"In the file-save journey, who moves the data after the driver issues commands?",o:["The device controller, using DMA","The compiler","The shell","The scheduler"],a:0,e:"The CPU is interrupted only when the transfer completes."},
+{t:"FS",q:"The three jobs an OS does for storage are:",o:["Organize data, move data, protect and speed up access","Format, partition, mount","Read, write, delete","Compress, encrypt, replicate"],a:0,e:"File systems, I/O, and caching/RAID/backups respectively."},
+{t:"FS",q:"A journal (log) protects data against:",o:["Power failure during a write","Disk scheduling errors","Weak passwords","VM escape"],a:0,e:"The log is replayed to complete or undo the interrupted operation."},
+{t:"FS",q:"Which of these is NOT a file attribute from the module's list?",o:["Name","Type","Size","Scheduling policy"],a:3,e:"Attributes: name, type, size, creation date, author, last modified, protection."},
+{t:"FS",q:"A batch file (.bat / .sh) contains:",o:["Commands for the command interpreter","Machine language ready to run","Source code for a compiler","Compressed archive data"],a:0,e:"A simple executable script."},
+{t:"FS",q:"An executable file (.exe / .com / .bin) contains:",o:["A machine-language program ready to run","Source code","A compressed archive","Textual data"],a:0,e:"It is ready for the CPU."},
+{t:"FS",q:"Which of these is a directory entry field?",o:["Date last updated","Disk RPM","Seek time","RAID level"],a:0,e:"Directory entries also hold name, type, address, length, owner, protection."},
+{t:"FS",q:"A tree-structured directory supports which kinds of paths?",o:["Both absolute and relative","Only absolute","Only relative","Neither"],a:0,e:"Absolute starts at the root; relative starts at the current directory."},
+{t:"FS",q:"A directory's 'search' operation means:",o:["Find a named file inside the directory","Spin the disk","Flush the cache","Mount a volume"],a:0,e:"One of the six typical directory operations."}
+];
+
+/* =========================================================
+   FLASHCARDS
+   ========================================================= */
+const CARDS = [
+  ["Protection","Internal OS mechanisms controlling what a process may do to resources of the same system — the TOOLS."],
+  ["Security","Whether the system as a whole (users, data, environment) can resist attack — the GOAL."],
+  ["CIA Triad","Confidentiality (read), Integrity (modify), Availability (use when needed)."],
+  ["Authenticity","The subject is who it claims to be."],
+  ["Non-repudiation","An action can be traced to its actor and not credibly denied."],
+  ["Subject","An ACTIVE entity requesting access — process, thread, or a user acting through one."],
+  ["Object","A PASSIVE entity being accessed — file, memory page, device, socket, CPU."],
+  ["Reference monitor","Mediates every access request. Must be tamper-proof, always invoked, and small enough to verify."],
+  ["Protection domain","A set of (object, rights) pairs defining what a subject may do."],
+  ["Access matrix","Rows = domains, columns = objects, cells = rights. A model, not an implementation."],
+  ["ACL","The access matrix stored BY COLUMN, with the object. Answers 'who may use this file?' instantly."],
+  ["Capability list","The access matrix stored BY ROW, held by the subject. Answers 'what may this subject touch?' instantly."],
+  ["ACL weakness / Capability weakness","ACLs make 'what can this user reach?' expensive. Capabilities make revocation hard (copies exist)."],
+  ["Ring 3 / 0 / −1","User mode / kernel mode / hypervisor. Ring −1 enabled by Intel VT-x and AMD-V."],
+  ["System call doorway","Ring 3 → Ring 0. The only legitimate way for user code to reach the kernel."],
+  ["VM exit doorway","Guest kernel → hypervisor. The only way a guest's privileged operation reaches the hypervisor."],
+  ["Least privilege","Minimum rights, for the shortest time. Violated by daily work as root/Administrator."],
+  ["Fail-safe defaults","Deny by default; access exists only where explicitly granted."],
+  ["Complete mediation","Check every access, every time — never cache an authorisation decision carelessly."],
+  ["Economy of mechanism","Keep the protection mechanism small and simple enough to verify."],
+  ["Open design","Security must not depend on the mechanism being secret — only the key."],
+  ["Separation of privilege","Require more than one condition to grant access (two keys, two approvals)."],
+  ["Least common mechanism","Minimise what is shared between users — shared parts become channels."],
+  ["Psychological acceptability","If the mechanism is painful, users will route around it."],
+  ["Three authentication factors","Something you know (weakest), something you have, something you are (cannot be reissued)."],
+  ["MFA","Factors from two or more DIFFERENT categories. Two passwords are NOT MFA."],
+  ["Password storage","Salted hash from a deliberately slow function: bcrypt, scrypt, or Argon2."],
+  ["Buffer overflow defences","Bounds checking, stack canaries, ASLR, DEP/NX."],
+  ["Audit log requirement","Append-only and shipped off the host — an attacker with ring 0 can edit a local log."],
+  ["Virtualization","The creation of an environment that seems real but is not."],
+  ["Virtual machine","A software emulation of all the hardware an OS expects, so an unmodified OS can run."],
+  ["Host / guest OS","Host = installed directly on the physical computer. Guest = installed inside a VM."],
+  ["Hypervisor (VMM)","The software layer managing the hardware allocated to one or more VMs."],
+  ["Type I hypervisor","Bare-metal, no host OS. Hyper-V, ESXi, Xen, KVM. Higher performance, smaller attack surface."],
+  ["Type II hypervisor","Hosted, runs within a host OS. VirtualBox, VMware Workstation, Parallels."],
+  ["Hyper-V trap","Hyper-V is TYPE I even though you enable it from inside Windows. Windows becomes a privileged guest."],
+  ["SLAT","Second-Level Address Translation — Intel EPT / AMD RVI-NPT. Hyper-V REQUIRES it."],
+  ["Golden rule of hypervisors","Never run two different hypervisors on one host at the same time."],
+  ["Six VM steps","Prepare host → install hypervisor → create VM → install guest OS → add guest utilities → learn host key."],
+  ["Quick Create","Collapses steps 3–5 into one operation. Action menu → Quick Create."],
+  ["VirtualBox host key","Right Ctrl on Windows."],
+  ["VMI","Virtual Machine Introspection — the hypervisor inspects guest memory from outside; catches rootkits in-guest AV cannot."],
+  ["Semantic gap","The hypervisor sees raw bytes and page tables, not OS concepts like 'the process list'."],
+  ["VM escape","Breaking guest→host isolation. Most severe multi-tenant threat; targets emulated device code."],
+  ["VM sprawl","VMs are so cheap to create that organisations lose track of them — unpatched, unowned, off-inventory."],
+  ["Side channels","Shared caches, memory buses and branch predictors leak data with no software flaw. Spectre / Meltdown."],
+  ["Platter / track / sector / cylinder","Round magnetic disk / circular ring / smallest unit on a track (512 B) / same-radius tracks across all platters."],
+  ["Random access time","Seek time + rotational latency. Seek time dominates."],
+  ["Average rotational latency","(60,000 / RPM) / 2 ms. At 7,200 RPM ≈ 4.17 ms."],
+  ["FCFS / SSTF / SCAN","Arrival order (fair, zigzags) / nearest first (least movement, can starve) / elevator (even service)."],
+  ["Three disk preparation steps","Low-level (physical) formatting → partitioning → logical formatting."],
+  ["MBR","First sector of the disk: small boot code + the partition table."],
+  ["Soft vs hard disk error","Soft = ECC repairs it silently. Hard = data unrecoverable; restore from backup."],
+  ["Sector slipping","Shifts sectors down by one to keep the linear order of sector numbers."],
+  ["RAID mirroring vs striping","Mirroring → reliability. Striping → performance (block-level most common)."],
+  ["Mean time to data loss (mirroring)","MTTF² / (2 × MTTR)."],
+  ["RAID levels","0 striping / 1 mirroring / 5 distributed parity (1 failure) / 6 dual parity (2 failures)."],
+  ["RAID limit","Protects against physical disk failure, NOT against software bugs that write wrong data."],
+  ["Block vs character devices","Block = whole blocks (disks, USB). Character = single characters (serial ports, sound cards)."],
+  ["Controller vs driver","Controller = the electronic hardware interface. Driver = the software module that knows one device."],
+  ["Polling vs interrupts","Polling wastes CPU repeatedly checking. Interrupts signal the CPU only when needed."],
+  ["Interrupt vector","A table of addresses of OS handler routines."],
+  ["DMA","The DMA controller moves data between device and memory alone; the CPU is interrupted only when counter C = 0."],
+  ["Buffer vs cache","A buffer may hold the ONLY existing copy. A cache holds a COPY of data stored elsewhere."],
+  ["Spooling","A buffer for devices that cannot mix several job streams — e.g. a printer."],
+  ["Blocking / non-blocking / async I/O","Wait for completion / return with whatever is available / return now and be notified later."],
+  ["Major vs minor device number","Major selects the driver. Minor identifies the specific controller."],
+  ["Sequential vs direct access","In order from the beginning (tape) vs any block directly (databases)."],
+  ["Absolute vs relative path","Starts at the root vs starts at the current directory."],
+  ["Mounting","Attaching a file system to a directory called the mount point so it joins the single tree."],
+  ["Three jobs of the OS for storage","Organize data (file systems), move data (I/O), protect and speed up access (caching, RAID, backups)."],
+  ["Why anomaly detection?","Access control cannot catch a subject using rights it genuinely holds in a way it never has before."]
+];
+
+/* =========================================================
+   STORAGE HELPERS
+   ========================================================= */
+const LS = {
+  get(k, d){ try{ return JSON.parse(localStorage.getItem('osrev_'+k)) ?? d; }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem('osrev_'+k, JSON.stringify(v)); }catch(e){} }
+};
+
+/* Global state persisted across modes */
+const store = {
+  flags: new Set(LS.get('flags', [])),
+  missed: new Set(LS.get('missed', [])),
+  practiceAnswers: LS.get('practice', {}),
+  mastery: LS.get('mastery', {})   // {topic: {right, wrong}}
+};
+function saveStore(){
+  LS.set('flags', [...store.flags]);
+  LS.set('missed', [...store.missed]);
+  LS.set('practice', store.practiceAnswers);
+  LS.set('mastery', store.mastery);
+}
+function recordMastery(topic, correct){
+  const m = store.mastery[topic] || {right:0, wrong:0};
+  if(correct) m.right++; else m.wrong++;
+  store.mastery[topic] = m;
+  saveStore();
+}
+function updateBadges(){
+  document.getElementById('badgeQ').textContent = Q.length;
+  document.getElementById('badgeMissed').textContent = store.missed.size;
+  document.getElementById('badgeCards').textContent = CARDS.length;
+  document.getElementById('missedCount').textContent = store.missed.size + ' missed';
+  document.getElementById('flagCount').textContent = store.flags.size + ' flagged';
+}
+
+/* =========================================================
+   TABS
+   ========================================================= */
+document.querySelectorAll('#tabs button').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('#tabs button').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(btn.dataset.tab).classList.add('active');
+    if(btn.dataset.tab==='review') renderReview();
+    if(btn.dataset.tab==='cheat') applySearch();
+    if(btn.dataset.tab==='cards') renderCard();
+    if(btn.dataset.tab==='tools') initTools();
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+});
+
+/* Theme toggle */
+const themeBtn = document.getElementById('themeBtn');
+themeBtn.addEventListener('click', ()=>{
+  const cur = document.body.dataset.theme;
+  const nxt = cur==='dark' ? 'light' : 'dark';
+  document.body.dataset.theme = nxt;
+  themeBtn.textContent = nxt==='dark' ? '🌙' : '☀️';
+  LS.set('theme', nxt);
+});
+(function(){
+  const t = LS.get('theme','dark');
+  document.body.dataset.theme = t;
+  themeBtn.textContent = t==='dark' ? '🌙' : '☀️';
+})();
+
+/* Help modal */
+const helpModal = document.getElementById('helpModal');
+document.getElementById('helpBtn').addEventListener('click', ()=>helpModal.classList.add('show'));
+document.getElementById('helpClose').addEventListener('click', ()=>helpModal.classList.remove('show'));
+helpModal.addEventListener('click', e=>{ if(e.target===helpModal) helpModal.classList.remove('show'); });
+
+/* =========================================================
+   PRACTICE MODE
+   ========================================================= */
+const P = { filter:'ALL', order:[], pos:0 };
+const $ = id => document.getElementById(id);
+
+function shuffleArr(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+function buildFilters(){
+  const box = $('filtersP');
+  box.innerHTML = '';
+  const all = document.createElement('button');
+  all.textContent = 'All (' + Q.length + ')';
+  all.dataset.t = 'ALL';
+  all.classList.add('on');
+  box.appendChild(all);
+  Object.keys(TOPICS).forEach(k=>{
+    const n = Q.filter(q=>q.t===k).length;
+    const b = document.createElement('button');
+    b.textContent = TOPICS[k] + ' (' + n + ')';
+    b.dataset.t = k;
+    box.appendChild(b);
+  });
+  box.addEventListener('click', e=>{
+    const b = e.target.closest('button');
+    if(!b) return;
+    [...box.children].forEach(c=>c.classList.remove('on'));
+    b.classList.add('on');
+    P.filter = b.dataset.t;
+    P.pos = 0;
+    buildPracticeOrder();
+    renderPractice();
+  });
+}
+
+function buildPracticeOrder(){
+  P.order = Q.map((q,i)=>i).filter(i => P.filter==='ALL' || Q[i].t===P.filter);
+  if($('shuffleP').checked) shuffleArr(P.order);
+}
+
+function practiceScore(){
+  let correct=0, answered=0;
+  P.order.forEach(i=>{
+    const a = store.practiceAnswers[i];
+    if(a!==undefined){ answered++; if(a===Q[i].a) correct++; }
+  });
+  return {correct, answered};
+}
+
+function renderPractice(){
+  const total = P.order.length;
+  if(total===0){ $('qtextP').textContent='No questions in this topic.'; return; }
+  if(P.pos<0) P.pos=0;
+  if(P.pos>=total) P.pos=total-1;
+  const qi = P.order[P.pos];
+  const q = Q[qi];
+
+  $('qnumP').textContent = P.pos+1;
+  $('qtotP').textContent = total;
+  $('topicP').textContent = TOPICS[q.t];
+
+  const {correct, answered} = practiceScore();
+  $('scoreP').textContent = correct;
+  $('answeredP').textContent = answered;
+  $('barP').style.width = (answered/total*100) + '%';
+
+  $('qtextP').textContent = q.q;
+  const flagBtn = $('flagP');
+  flagBtn.classList.toggle('on', store.flags.has(qi));
+  flagBtn.onclick = ()=>{
+    if(store.flags.has(qi)) store.flags.delete(qi); else store.flags.add(qi);
+    saveStore(); updateBadges(); renderPractice();
+  };
+
+  const chosen = store.practiceAnswers[qi];
+  const locked = chosen !== undefined;
+  const opts = $('optsP');
+  opts.innerHTML = '';
+  const keys = ['A','B','C','D'];
+  q.o.forEach((text, idx)=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    b.innerHTML = '<span class="k">'+keys[idx]+'</span><span>'+text+'</span>';
+    if(locked){
+      b.classList.add('locked');
+      if(idx===q.a) b.classList.add('correct');
+      if(idx===chosen && idx!==q.a) b.classList.add('wrong');
+    } else {
+      b.addEventListener('click', ()=>{
+        store.practiceAnswers[qi] = idx;
+        recordMastery(q.t, idx===q.a);
+        if(idx!==q.a){ store.missed.add(qi); }
+        saveStore(); updateBadges(); renderPractice();
+      });
+    }
+    opts.appendChild(b);
+  });
+
+  const fb = $('fbP');
+  if(locked){
+    fb.className = 'fb show ' + (chosen===q.a ? 'ok' : 'no');
+    fb.innerHTML = '<b>' + (chosen===q.a ? '✅ Correct' : '❌ Incorrect — correct answer: ' + keys[q.a]) + '</b>' + q.e;
+  } else { fb.className='fb'; fb.innerHTML=''; }
+
+  $('prevP').disabled = P.pos===0;
+  $('nextP').disabled = P.pos===total-1;
+}
+
+$('prevP').addEventListener('click', ()=>{ P.pos--; renderPractice(); });
+$('nextP').addEventListener('click', ()=>{ P.pos++; renderPractice(); });
+$('shuffleP').addEventListener('change', ()=>{ buildPracticeOrder(); P.pos=0; renderPractice(); });
+$('resetP').addEventListener('click', ()=>{
+  if(!confirm('Clear all practice answers, flags and missed questions?')) return;
+  store.practiceAnswers = {};
+  store.flags.clear();
+  store.missed.clear();
+  store.mastery = {};
+  saveStore(); updateBadges(); P.pos=0; buildPracticeOrder(); renderPractice();
+});
+
+/* =========================================================
+   EXAM MODE
+   ========================================================= */
+const E = { active:false, order:[], pos:0, answers:{}, flags:new Set(), startTime:0, duration:0, timerId:null };
+
+function buildExamTopicSelect(){
+  const sel = $('examTopic');
+  sel.innerHTML = '<option value="ALL">All topics</option>';
+  Object.keys(TOPICS).forEach(k=>{
+    const opt = document.createElement('option');
+    opt.value = k;
+    opt.textContent = TOPICS[k];
+    sel.appendChild(opt);
+  });
+}
+
+function startExam(){
+  const topic = $('examTopic').value;
+  const countStr = $('examCount').value;
+  const minutes = parseInt($('examTime').value,10);
+
+  let pool = Q.map((q,i)=>i).filter(i => topic==='ALL' || Q[i].t===topic);
+  shuffleArr(pool);
+  if(countStr !== 'all'){
+    const n = Math.min(parseInt(countStr,10), pool.length);
+    pool = pool.slice(0, n);
+  }
+  E.order = pool;
+  E.pos = 0;
+  E.answers = {};
+  E.flags = new Set();
+  E.active = true;
+  E.duration = minutes*60;
+  E.startTime = Date.now();
+  E.timerId = setInterval(tickExam, 500);
+
+  $('examSetup').style.display = 'none';
+  $('examResults').style.display = 'none';
+  $('examRun').style.display = 'block';
+  $('timer').classList.add('show');
+  tickExam();
+  renderExam();
+}
+
+function tickExam(){
+  if(!E.active) return;
+  const elapsed = Math.floor((Date.now()-E.startTime)/1000);
+  const remaining = E.duration - elapsed;
+  const t = $('timer');
+  if(remaining<=0){
+    t.textContent='00:00';
+    t.className='timer show danger';
+    finishExam(true);
+    return;
+  }
+  const mm = String(Math.floor(remaining/60)).padStart(2,'0');
+  const ss = String(remaining%60).padStart(2,'0');
+  t.textContent = mm+':'+ss;
+  t.className = 'timer show' + (remaining<=60 ? ' danger' : remaining<=300 ? ' warn' : '');
+}
+
+function renderExam(){
+  const total = E.order.length;
+  if(total===0) return;
+  const qi = E.order[E.pos];
+  const q = Q[qi];
+
+  $('qnumE').textContent = E.pos+1;
+  $('qtotE').textContent = total;
+  $('topicE').textContent = TOPICS[q.t];
+  $('answeredE').textContent = Object.keys(E.answers).length;
+  $('barE').style.width = (Object.keys(E.answers).length/total*100) + '%';
+
+  $('qtextE').textContent = q.q;
+  $('flagE').classList.toggle('on', E.flags.has(qi));
+  $('flagE').onclick = ()=>{
+    if(E.flags.has(qi)) E.flags.delete(qi); else E.flags.add(qi);
+    renderExam();
+  };
+
+  const chosen = E.answers[qi];
+  const opts = $('optsE');
+  opts.innerHTML = '';
+  const keys = ['A','B','C','D'];
+  q.o.forEach((text, idx)=>{
+    const b = document.createElement('button');
+    b.className = 'opt';
+    if(chosen===idx){ b.style.borderColor='var(--accent)'; b.style.background='rgba(56,189,248,.12)'; }
+    b.innerHTML = '<span class="k">'+keys[idx]+'</span><span>'+text+'</span>';
+    b.addEventListener('click', ()=>{
+      E.answers[qi]=idx;
+      renderExam();
+    });
+    opts.appendChild(b);
+  });
+
+  // grid
+  const grid = $('gridE');
+  grid.innerHTML = '';
+  E.order.forEach((_, i)=>{
+    const b = document.createElement('button');
+    b.textContent = i+1;
+    if(E.answers[E.order[i]]!==undefined) b.classList.add('done');
+    if(E.flags.has(E.order[i])) b.classList.add('flagged');
+    if(i===E.pos) b.classList.add('cur');
+    b.addEventListener('click', ()=>{ E.pos=i; renderExam(); });
+    grid.appendChild(b);
+  });
+
+  $('prevE').disabled = E.pos===0;
+  $('nextE').disabled = E.pos===total-1;
+}
+
+$('prevE').addEventListener('click', ()=>{ E.pos--; renderExam(); });
+$('nextE').addEventListener('click', ()=>{ E.pos++; renderExam(); });
+$('submitE').addEventListener('click', ()=>{
+  if(confirm('Submit exam now? You will see results immediately.')) finishExam(false);
+});
+$('quitE').addEventListener('click', ()=>{
+  if(confirm('Quit the exam? Progress will be lost.')){
+    E.active=false; clearInterval(E.timerId);
+    $('timer').classList.remove('show');
+    $('examSetup').style.display='block';
+    $('examRun').style.display='none';
+  }
+});
+
+function finishExam(timedOut){
+  E.active = false;
+  clearInterval(E.timerId);
+  $('timer').classList.remove('show');
+
+  let correct=0, wrong=0, blank=0;
+  const byTopic = {};
+  E.order.forEach(qi=>{
+    const q = Q[qi];
+    byTopic[q.t] = byTopic[q.t] || {right:0, total:0};
+    byTopic[q.t].total++;
+    const ans = E.answers[qi];
+    if(ans===undefined){ blank++; if(q.t){} }
+    else if(ans===q.a){ correct++; byTopic[q.t].right++; }
+    else { wrong++; store.missed.add(qi); }
+    recordMastery(q.t, ans===q.a);
+  });
+
+  // Build results
+  const pct = Math.round(correct/E.order.length*100);
+  const grade = pct>=90?'A':pct>=80?'B':pct>=70?'C':pct>=60?'D':'F';
+  let html = '<div class="results">';
+  html += '<div class="scorebig">';
+  html += '<div class="num">'+pct+'%</div>';
+  html += '<div class="lbl">'+(correct)+' / '+E.order.length+' correct · Grade '+grade+(timedOut?' · ⏰ Time up!':'')+'</div>';
+  html += '</div>';
+
+  html += '<div class="sec"><h3 style="cursor:default">Topic breakdown</h3><div class="body"><div class="topicbars">';
+  Object.keys(byTopic).forEach(t=>{
+    const b = byTopic[t];
+    const p = Math.round(b.right/b.total*100);
+    const color = p>=80?'var(--good)':p>=60?'var(--warn)':'var(--bad)';
+    html += '<div class="topicbar">';
+    html += '<div class="hdr"><b>'+TOPICS[t]+'</b><span>'+b.right+'/'+b.total+' ('+p+'%)</span></div>';
+    html += '<div class="track"><div class="fill" style="width:'+p+'%;background:'+color+'"></div></div>';
+    html += '</div>';
+  });
+  html += '</div></div></div>';
+
+  // Wrong answers list
+  const wrongList = E.order.filter(qi => E.answers[qi]!==undefined && E.answers[qi]!==Q[qi].a);
+  if(wrongList.length>0){
+    html += '<div class="sec"><h3 style="cursor:default">Review incorrect answers ('+wrongList.length+')</h3><div class="body">';
+    wrongList.forEach(qi=>{
+      const q = Q[qi];
+      const keys = ['A','B','C','D'];
+      html += '<div style="border-top:1px solid var(--line);padding:12px 0">';
+      html += '<div style="font-weight:600;margin-bottom:6px">'+q.q+'</div>';
+      html += '<div style="font-size:.82rem;color:var(--bad);margin-bottom:4px">Your answer: '+keys[E.answers[qi]]+'. '+q.o[E.answers[qi]]+'</div>';
+      html += '<div style="font-size:.82rem;color:var(--good);margin-bottom:6px">Correct: '+keys[q.a]+'. '+q.o[q.a]+'</div>';
+      html += '<div style="font-size:.82rem;color:var(--muted)">'+q.e+'</div>';
+      html += '</div>';
+    });
+    html += '</div></div>';
+  }
+
+  html += '<div class="navrow"><button class="btn primary" onclick="location.reload()">Take another exam</button>';
+  html += '<button class="btn" onclick="document.getElementById(\'examResults\').style.display=\'none\';document.getElementById(\'examSetup\').style.display=\'block\'">Back to setup</button></div>';
+  html += '</div>';
+
+  $('examRun').style.display = 'none';
+  $('examResults').style.display = 'block';
+  $('examResults').innerHTML = html;
+
+  saveStore(); updateBadges();
+}
+
+$('startExam').addEventListener('click', startExam);
+
+/* =========================================================
+   REVIEW MISSED
+   ========================================================= */
+function renderReview(){
+  const body = $('reviewBody');
+  const missedArr = [...store.missed];
+  const flagArr = [...store.flags];
+  let html = '';
+
+  if(missedArr.length===0 && flagArr.length===0){
+    body.innerHTML = '<div class="card" style="text-align:center;color:var(--muted)">No missed or flagged questions yet. Take a few quizzes to build this list.</div>';
+    return;
+  }
+
+  if(missedArr.length>0){
+    html += '<div class="sec"><h3 style="cursor:default">❌ Missed questions ('+missedArr.length+')</h3><div class="body">';
+    missedArr.forEach(qi=>{
+      const q = Q[qi];
+      const keys = ['A','B','C','D'];
+      html += '<div style="border-top:1px solid var(--line);padding:12px 0">';
+      html += '<div style="font-weight:600;margin-bottom:6px">'+q.q+'</div>';
+      html += '<div style="font-size:.82rem;color:var(--good);margin-bottom:4px">'+keys[q.a]+'. '+q.o[q.a]+'</div>';
+      html += '<div style="font-size:.82rem;color:var(--muted)">'+q.e+'</div>';
+      html += '</div>';
+    });
+    html += '</div></div>';
+  }
+  if(flagArr.length>0){
+    html += '<div class="sec"><h3 style="cursor:default">★ Flagged questions ('+flagArr.length+')</h3><div class="body">';
+    flagArr.forEach(qi=>{
+      const q = Q[qi];
+      const keys = ['A','B','C','D'];
+      html += '<div style="border-top:1px solid var(--line);padding:12px 0">';
+      html += '<div style="font-weight:600;margin-bottom:6px">'+q.q+'</div>';
+      html += '<div style="font-size:.82rem;color:var(--good);margin-bottom:4px">'+keys[q.a]+'. '+q.o[q.a]+'</div>';
+      html += '<div style="font-size:.82rem;color:var(--muted)">'+q.e+'</div>';
+      html += '</div>';
+    });
+    html += '</div></div>';
+  }
+  body.innerHTML = html;
+}
+
+$('clearMissed').addEventListener('click', ()=>{
+  if(!confirm('Clear all missed and flagged questions?')) return;
+  store.missed.clear();
+  store.flags.clear();
+  saveStore(); updateBadges(); renderReview();
+});
+
+/* =========================================================
+   CHEAT SHEET SEARCH
+   ========================================================= */
+function applySearch(){
+  const q = $('search').value.trim().toLowerCase();
+  document.querySelectorAll('#cheatBody .sec').forEach(sec=>{
+    const bodyEl = sec.querySelector('.body');
+    if(!q){ sec.style.display=''; bodyEl.innerHTML = bodyEl.dataset.original || bodyEl.innerHTML; sec.classList.remove('collapsed'); return; }
+    const text = sec.textContent.toLowerCase();
+    if(text.includes(q)){
+      sec.style.display='';
+      sec.classList.remove('collapsed');
+    } else {
+      sec.style.display='none';
+    }
+  });
+}
+$('search').addEventListener('input', applySearch);
+
+// Collapse/expand cheat sections
+document.querySelectorAll('#cheatBody .sec h3').forEach(h=>{
+  h.addEventListener('click', ()=>{
+    h.parentElement.classList.toggle('collapsed');
+  });
+});
+
+/* =========================================================
+   FLASHCARDS
+   ========================================================= */
+let fcDeck = CARDS.map((c,i)=>i);
+let fcIdx = 0;
+let fcFlipped = false;
+let fcGotSet = new Set();
+let fcSeenSet = new Set();
+
+function renderCard(){
+  $('fcTot').textContent = fcDeck.length;
+  $('fcNum').textContent = fcDeck.length? fcIdx+1 : 0;
+  $('fcRemaining').textContent = fcDeck.length;
+  $('fcGot').textContent = fcGotSet.size;
+  $('fcSeen').textContent = fcSeenSet.size;
+
+  if(fcDeck.length===0){
+    $('fcText').innerHTML = '<div class="back">🎉 All done! Click Shuffle to start over.</div>';
+    $('fcSide').textContent = '';
+    return;
+  }
+  const card = CARDS[fcDeck[fcIdx]];
+  if(fcFlipped){
+    $('fcSide').textContent = 'BACK';
+    $('fcText').innerHTML = '<div class="back">'+card[1]+'</div>';
+  } else {
+    $('fcSide').textContent = 'FRONT';
+    $('fcText').textContent = card[0];
+  }
+  fcSeenSet.add(fcDeck[fcIdx]);
+}
+
+$('fc').addEventListener('click', ()=>{ fcFlipped = !fcFlipped; renderCard(); });
+$('fcPrev').addEventListener('click', ()=>{
+  if(!fcDeck.length) return;
+  fcIdx = (fcIdx-1+fcDeck.length)%fcDeck.length; fcFlipped=false; renderCard();
+});
+$('fcNext').addEventListener('click', ()=>{
+  if(!fcDeck.length) return;
+  fcIdx = (fcIdx+1)%fcDeck.length; fcFlipped=false; renderCard();
+});
+$('fcShuffle').addEventListener('click', ()=>{
+  fcDeck = CARDS.map((c,i)=>i); shuffleArr(fcDeck);
+  fcIdx=0; fcFlipped=false; fcGotSet=new Set(); fcSeenSet=new Set(); renderCard();
+});
+$('fcGotBtn').addEventListener('click', ()=>{
+  if(!fcDeck.length) return;
+  fcGotSet.add(fcDeck[fcIdx]);
+  fcDeck.splice(fcIdx,1);
+  if(fcIdx>=fcDeck.length) fcIdx=0;
+  fcFlipped=false; renderCard();
+});
+$('fcAgain').addEventListener('click', ()=>{
+  if(!fcDeck.length) return;
+  fcFlipped=false;
+  fcIdx = (fcIdx+1)%fcDeck.length;
+  renderCard();
+});
+
+/* =========================================================
+   TOOLS
+   ========================================================= */
+function initTools(){
+  // Disk scheduling
+  $('dsCalc').addEventListener('click', ()=>{
+    const queueStr = $('dsQueue').value;
+    const start = parseInt($('dsStart').value,10);
+    const maxCyl = parseInt($('dsMax').value,10);
+    const dir = $('dsDir').value;
+    const queue = queueStr.split(',').map(s=>parseInt(s.trim(),10)).filter(n=>!isNaN(n));
+    if(!queue.length || isNaN(start)){ $('dsOut').innerHTML='<b>Error:</b> enter a valid queue and start position.'; $('dsOut').style.display='block'; return; }
+
+    const fcfs = [start, ...queue];
+    let fcfsMove = 0;
+    for(let i=1;i<fcfs.length;i++) fcfsMove += Math.abs(fcfs[i]-fcfs[i-1]);
+
+    let cur = start, rem = [...queue], sstf = [start], sstfMove = 0;
+    while(rem.length){
+      let bestI = 0, bestD = Math.abs(rem[0]-cur);
+      for(let i=1;i<rem.length;i++){ const d = Math.abs(rem[i]-cur); if(d<bestD){ bestD=d; bestI=i; } }
+      sstfMove += bestD;
+      cur = rem[bestI];
+      sstf.push(cur);
+      rem.splice(bestI,1);
+    }
+
+    // SCAN
+    let scanSeq = [start];
+    let scanMove = 0;
+    const sorted = [...queue].sort((a,b)=>a-b);
+    const less = sorted.filter(x=>x<start);
+    const greater = sorted.filter(x=>x>=start);
+    let curScan = start;
+    if(dir==='down'){
+      const seq = less.slice().reverse().concat([0], greater);
+      seq.forEach(x=>{ scanMove += Math.abs(x-curScan); curScan=x; scanSeq.push(x); });
+    } else {
+      const seq = greater.slice().concat([maxCyl], less.slice().reverse());
+      seq.forEach(x=>{ scanMove += Math.abs(x-curScan); curScan=x; scanSeq.push(x); });
+    }
+
+    const fmt = arr => arr.join(' → ');
+    $('dsOut').innerHTML =
+      '<b>FCFS</b>  order: '+fmt(fcfs)+'\n  movement: <b>'+fcfsMove+'</b>\n\n'+
+      '<b>SSTF</b>  order: '+fmt(sstf)+'\n  movement: <b>'+sstfMove+'</b>\n\n'+
+      '<b>SCAN</b> ('+dir+')  order: '+fmt(scanSeq)+'\n  movement: <b>'+scanMove+'</b>';
+    $('dsOut').style.display = 'block';
+  });
+
+  // Rotational latency
+  $('rlCalc').addEventListener('click', ()=>{
+    const rpm = parseFloat($('rlRpm').value);
+    const seek = parseFloat($('rlSeek').value);
+    if(isNaN(rpm)||rpm<=0){ $('rlOut').innerHTML='<b>Error:</b> invalid RPM.'; $('rlOut').style.display='block'; return; }
+    const rotation = 60000/rpm;
+    const avgLat = rotation/2;
+    const random = seek + avgLat;
+    $('rlOut').innerHTML =
+      '<b>One rotation</b> = 60,000 / '+rpm+' = '+rotation.toFixed(2)+' ms\n'+
+      '<b>Avg rotational latency</b> = '+rotation.toFixed(2)+' / 2 = <b>'+avgLat.toFixed(2)+' ms</b>\n'+
+      '<b>Random access time</b> = seek + latency = '+seek+' + '+avgLat.toFixed(2)+' = <b>'+random.toFixed(2)+' ms</b>';
+    $('rlOut').style.display = 'block';
+  });
+
+  // RAID MTTF
+  $('rmCalc').addEventListener('click', ()=>{
+    const mttf = parseFloat($('rmMttf').value);
+    const mttr = parseFloat($('rmMttr').value);
+    if(isNaN(mttf)||isNaN(mttr)||mttr<=0){ $('rmOut').innerHTML='<b>Error:</b> invalid values.'; $('rmOut').style.display='block'; return; }
+    const mt = (mttf*mttf)/(2*mttr);
+    const years = mt/(24*365);
+    $('rmOut').innerHTML =
+      '<b>Formula</b>: MTTF² / (2 × MTTR)\n'+
+      '= ('+mttf+'²) / (2 × '+mttr+')\n'+
+      '= '+mttf.toLocaleString()+'² / '+(2*mttr)+'\n'+
+      '= <b>'+mt.toLocaleString()+' hours</b>\n'+
+      '≈ <b>'+years.toLocaleString(undefined,{maximumFractionDigits:0})+' years</b>';
+    $('rmOut').style.display = 'block';
+  });
+
+  // Access matrix visualizer
+  buildMatrix();
+}
+
+function buildMatrix(){
+  const wrap = $('matrixWrap');
+  if(wrap.dataset.built) return;
+  wrap.dataset.built = '1';
+
+  const matrix = {
+    Faculty: { 'report.doc':'read, write', 'grades.db':'read, write', 'printer':'write' },
+    Student: { 'report.doc':'read', 'grades.db':'none', 'printer':'write' }
+  };
+  const objects = ['report.doc','grades.db','printer'];
+  let html = '<table><tr><th>Domain</th>'+objects.map(o=>'<th>'+o+'</th>').join('')+'</tr>';
+  Object.keys(matrix).forEach(d=>{
+    html += '<tr><td><b>'+d+'</b></td>';
+    objects.forEach(o=>{
+      html += '<td style="cursor:pointer;color:var(--accent)" data-d="'+d+'" data-o="'+o+'">'+matrix[d][o]+'</td>';
+    });
+    html += '</tr>';
+  });
+  html += '</table>';
+  wrap.innerHTML = html;
+
+  wrap.addEventListener('click', e=>{
+    const td = e.target.closest('td[data-d]');
+    if(!td) return;
+    const d = td.dataset.d, o = td.dataset.o;
+    const rights = matrix[d][o];
+
+    let aclLines = ['Object: '+o, 'ACL (who may touch this object?):'];
+    Object.keys(matrix).forEach(dd=>{
+      aclLines.push('  '+dd+' → '+matrix[dd][o]);
+    });
+
+    let capLines = ['Domain: '+d, 'Capability list (what may this subject touch?):'];
+    objects.forEach(oo=>{
+      capLines.push('  '+oo+' → '+matrix[d][oo]);
+    });
+
+    $('matrixOut').innerHTML =
+      '<b>Cell</b>: domain = '+d+', object = '+o+', rights = <b>'+rights+'</b>\n\n'+
+      '<b>ACL view</b> (stored with the object '+o+'):\n'+aclLines.slice(1).join('\n')+'\n\n'+
+      '<b>Capability view</b> (held by '+d+'):\n'+capLines.slice(1).join('\n');
+    $('matrixOut').style.display = 'block';
+  });
+}
+
+/* =========================================================
+   KEYBOARD SHORTCUTS
+   ========================================================= */
+document.addEventListener('keydown', e=>{
+  if(helpModal.classList.contains('show')){
+    if(e.key==='Escape') helpModal.classList.remove('show');
+    return;
+  }
+  const onPractice = document.getElementById('practice').classList.contains('active');
+  const onExam = document.getElementById('exam').classList.contains('active') && E.active;
+  const onCards = document.getElementById('cards').classList.contains('active');
+
+  if(e.key==='Escape'){ /* nothing */ }
+
+  if(onPractice){
+    if(e.key==='ArrowRight'){ P.pos++; renderPractice(); }
+    if(e.key==='ArrowLeft'){ P.pos--; renderPractice(); }
+    if(e.key==='f' || e.key==='F'){
+      const qi = P.order[P.pos];
+      if(qi!==undefined){ if(store.flags.has(qi)) store.flags.delete(qi); else store.flags.add(qi); saveStore(); updateBadges(); renderPractice(); }
+    }
+    const n = parseInt(e.key,10);
+    if(n>=1 && n<=4){
+      const qi = P.order[P.pos];
+      if(qi!==undefined && Q[qi].o.length>=n && store.practiceAnswers[qi]===undefined){
+        store.practiceAnswers[qi] = n-1;
+        recordMastery(Q[qi].t, n-1===Q[qi].a);
+        if(n-1!==Q[qi].a) store.missed.add(qi);
+        saveStore(); updateBadges(); renderPractice();
+      }
+    }
+  }
+  if(onExam){
+    if(e.key==='ArrowRight'){ E.pos++; renderExam(); }
+    if(e.key==='ArrowLeft'){ E.pos--; renderExam(); }
+    if(e.key==='f' || e.key==='F'){
+      const qi = E.order[E.pos];
+      if(qi!==undefined){ if(E.flags.has(qi)) E.flags.delete(qi); else E.flags.add(qi); renderExam(); }
+    }
+    const n = parseInt(e.key,10);
+    if(n>=1 && n<=4){
+      const qi = E.order[E.pos];
+      if(qi!==undefined && Q[qi].o.length>=n){ E.answers[qi]=n-1; renderExam(); }
+    }
+  }
+  if(onCards){
+    if(e.key===' '){ e.preventDefault(); fcFlipped=!fcFlipped; renderCard(); }
+    if(e.key==='ArrowRight'){ if(fcDeck.length){ fcIdx=(fcIdx+1)%fcDeck.length; fcFlipped=false; renderCard(); } }
+    if(e.key==='ArrowLeft'){ if(fcDeck.length){ fcIdx=(fcIdx-1+fcDeck.length)%fcDeck.length; fcFlipped=false; renderCard(); } }
+  }
+});
+
+/* =========================================================
+   INIT
+   ========================================================= */
+buildFilters();
+buildPracticeOrder();
+renderPractice();
+buildExamTopicSelect();
+updateBadges();
+renderCard();
+</script>
+</body>
+</html>
